@@ -97,6 +97,7 @@
     <div class="card-head"><h2>Parents</h2></div>
     <div class="card-body">
       <div class="parents" id="parents"></div>
+      <p class="hint" style="margin:14px 0 0;">Sire and dam only decide which genes the kittens can get. "Goes by" changes how a parent is described, not the chances.</p>
       <div class="options">
         <label class="tick"><input type="checkbox" id="useGP">Add grandparents</label>
         <label class="f">Genes the parents could be hiding
@@ -225,7 +226,7 @@
   }
 
   function describe(c){
-    var noun = c.sex==="M" ? "tom" : "molly", fur = c.longhair ? "longhaired " : "shorthaired ";
+    var noun = c.goesBy || (c.sex==="M" ? "tom" : "molly"), fur = c.longhair ? "longhaired " : "shorthaired ";
     var ec = eyesOf(c), eyes = ec==="odd" ? "one blue eye and one gold eye" : (ec==="pink" ? "pale pink" : ec) + " eyes";
     if(c.white) return "a " + fur + "solid white " + noun + " with " + eyes + ", hiding " + (c.cLocus==="albino" ? "an albino" : /^[aeiou]/.test(coatWords(c)) ? "an " + coatWords(c) : "a " + coatWords(c)) + " coat underneath";
     if(c.cLocus==="albino") return "a " + fur + "albino " + noun + " with " + eyes;
@@ -632,12 +633,14 @@
       (r.w>0 || r.alb>0 ? " Solid white and albino coats cover up pattern, silver, and color type, so those kittens can carry them without showing them." : "");
   }
 
+  /* the word used for a parent; it never touches the genes */
+  var GOES_BY = [["tom","Tom"],["molly","Molly"],["she-cat","She-cat"],["cat","Cat (neutral)"]];
   var FIELDS = [
-    ["color","Coat color"],["pattern","Pattern",PATTERN],["white","White markings",WHITE],["fur","Fur length",FUR],
+    ["goesBy","Goes by",GOES_BY],["color","Coat color"],["pattern","Pattern",PATTERN],["white","White markings",WHITE],["fur","Fur length",FUR],
     ["silver","Silver or smoke",SILVER],["ctype","Color type",CTYPE],["eyes","Eye color",EYES]
   ];
   function read(c, f){
-    return { color:colorId(c), pattern:c.tabby?c.pattern:"solid", white:whiteOf(c), fur:c.longhair?"long":"short", silver:c.silver?c.tipping:"none", ctype:c.cLocus, eyes:c.eyeColor }[f];
+    return { goesBy:c.goesBy || (c.sex==="M" ? "tom" : "molly"), color:colorId(c), pattern:c.tabby?c.pattern:"solid", white:whiteOf(c), fur:c.longhair?"long":"short", silver:c.silver?c.tipping:"none", ctype:c.cLocus, eyes:c.eyeColor }[f];
   }
   function write(c, f, v){
     if(f==="color"){ var p = v.split("|"); c.base = p[0]; if(p[1]) c.brown = p[1]; c.dilute = p[2]==="d"; }
@@ -685,6 +688,7 @@
         if(parsed){ Object.assign(c, phenotypeFromGenotype(parsed, c.sex)); c.genes = parsed; input.value = genoString(parsed, c.sex); input.classList.add("applied"); msg.textContent = "Using these exact genes. Changing a dropdown clears them."; }
       } else {
         var f = e.target.getAttribute("data-f");
+        if(f==="goesBy"){ c.goesBy = e.target.value; sync(k); return; }
         write(c, f, e.target.value);
         if(f==="white" && c.white) c.cLocus = "full";
         if(f!=="eyes" && c.genes){ delete c.genes; input.value = ""; input.classList.remove("applied"); msg.textContent = ""; }
