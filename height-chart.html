@@ -33,7 +33,7 @@ footer{text-align:center;color:var(--text-lo);font-size:14px;padding:0 16px 32px
 <button id="fit">Fit all</button><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button>
 <button id="even">Space evenly</button><button id="sort">Short to tall</button><button id="undo" disabled>Undo</button><button id="save" hidden>Save picture</button>
 </div>
-<p id="say" role="status">These two are samples. They disappear when you add your first cat.</p>
+<p id="say" role="status"></p>
 <style>
 main{max-width:1240px;margin:auto;padding:16px max(16px,3vw) 48px;display:grid;gap:32px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
@@ -67,12 +67,12 @@ dialog>div{padding:8px 16px}#pic{flex:1;min-height:0;width:100%;touch-action:non
 <script>
 {
 const $=i=>document.getElementById(i),st=$('stage'),g=st.getContext('2d'),pc=$('pic'),p=pc.getContext('2d');
-let cats=[],ranges=[],unit='in',back='moor',lines=true,names=true,sample=true,sel=null,hist=[],W=600,H=400,s=20,ox=0,oy=0,moved=false;
+let cats=[],ranges=[],unit='in',back='moor',lines=true,names=true,sel=null,hist=[],W=600,H=400,s=20,ox=0,oy=0,moved=false;
 const U=()=>unit==='cm'?2.54:1,show=v=>+(v*U()).toFixed(1),say=t=>$('say').textContent=t,uid=()=>Math.random().toString(36).slice(2);
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
 const k=c=>c.h/(c.paw.y-c.sh.y),wid=c=>c.img.width*k(c),box=c=>{const q=k(c),w=wid(c);return{l:c.x-w/2,r:c.x+w/2,t:c.y+c.paw.y*q,b:c.y-(c.img.height-c.paw.y)*q}};
 const X=v=>v*s+ox,Y=v=>H-58+oy-v*s;
-const snap=()=>{hist.push({cats:cats.map(c=>({...c})),sample});if(hist.length>40)hist.shift();$('undo').disabled=false};
+const snap=()=>{hist.push({cats:cats.map(c=>({...c}))});if(hist.length>40)hist.shift();$('undo').disabled=false};
 
 /* chart drawing */
 function scene(g){
@@ -106,11 +106,12 @@ function draw(g=st.getContext('2d'),final){
   g.setLineDash([]);g.fillStyle='#c23a17';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,5,0,7);g.fill();g.stroke()}
  if(names){g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#43231b';
   for(const c of cats){const y=Math.min(H-30,Y(0)+26);g.font='700 17px "Segoe UI",system-ui,sans-serif';g.fillText(c.name,X(c.x),y);g.font='700 15px "Segoe UI",system-ui,sans-serif';g.fillText(show(c.h)+' '+unit,X(c.x),y+19)}}
+ if(!cats.length&&!final){g.fillStyle='#43231b';g.textAlign='center';g.textBaseline='middle';g.font='700 19px "Segoe UI",system-ui,sans-serif';g.fillText('No cats yet',46+(W-46)/2,H*.4);g.font='400 16px "Segoe UI",system-ui,sans-serif';g.fillText('Press Add cat art to start',46+(W-46)/2,H*.4+26)}
  rule(g);g.restore();
 }
 let raf=0;const paint=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const r=devicePixelRatio||1;g.setTransform(r,0,0,r,0,0);draw(g)})};
 function fit(){moved=false;oy=0;if(cats.length){const b=cats.map(box),l=Math.min(...b.map(v=>v.l)),r=Math.max(...b.map(v=>v.r)),t=Math.max(...b.map(v=>v.t),...ranges.map(v=>v.b||0));
- s=Math.max(.5,Math.min((W-46-28)/(r-l),(H-58-22)/t));ox=46+(W-46)/2-(l+r)/2*s}paint()}
+ s=Math.max(.5,Math.min((W-46-28)/(r-l),(H-58-22)/t));ox=46+(W-46)/2-(l+r)/2*s}else{s=(H-80)/Math.max(20,...ranges.map(v=>(v.b||0)*1.1));ox=46}paint()}
 function zoom(f,x=W/2,y=Y(0)){const n=Math.max(.5,Math.min(400,s*f)),q=n/s;ox=x-(x-ox)*q;const base=H-58;oy=y-(y-base-oy)*q-base;s=n;moved=true;paint()}
 const size=new ResizeObserver(()=>{const r=devicePixelRatio||1;W=st.clientWidth;H=st.clientHeight;st.width=W*r;st.height=H*r;moved?paint():fit()});size.observe(st);
 
@@ -134,7 +135,7 @@ st.onkeydown=e=>{const c=cats.find(c=>c.id===sel),d={ArrowLeft:[-1,0],ArrowRight
 const fmt=c=>{const t=Math.max(...cats.map(c=>c.h)),r=ranges.filter(r=>r.n&&c.h>=r.a&&c.h<=r.b).map(r=>r.n),o=[];if(cats.length>1)o.push(c.h===t?'Tallest':show(t-c.h)+' '+unit+' shorter than the tallest');if(r.length)o.push('In range: '+r.join(', '));if(c.y)o.push('Off the ground line');return o.join('. ')};
 const mark=()=>document.querySelectorAll('.cat').forEach(e=>{const c=cats.find(c=>c.id===e.dataset.id);e.classList.toggle('on',e.dataset.id===sel);if(c)e.querySelector('.note').textContent=fmt(c)});
 function list(){
- $('list').innerHTML=cats.map(c=>`<div class="cat" data-id="${c.id}"><div class="two"><label>Name<input id="n-${c.id}" data-f="name" maxlength="40"></label><label>Shoulder height (${unit})<input id="h-${c.id}" data-f="h" type="number" inputmode="decimal" step="any" min="0.1"></label></div><p class="note"></p><div class="row">${[['flip','Flip'],['front','Forward'],['behind','Back'],['ground','To ground'],['mark','Re-mark'],['del','Remove']].map(b=>`<button data-a="${b[0]}">${b[1]}</button>`).join('')}</div></div>`).join('')||'<p class="note">No cats yet. Add a full-body picture to start.</p>';
+ $('list').innerHTML=cats.map(c=>`<div class="cat" data-id="${c.id}"><div class="two"><label>Name<input id="n-${c.id}" data-f="name" maxlength="40"></label><label>Shoulder height (${unit})<input id="h-${c.id}" data-f="h" type="number" inputmode="decimal" step="any" min="0.1"></label></div><p class="note"></p><div class="row">${[['flip','Flip'],['front','Forward'],['behind','Back'],['ground','To ground'],['mark','Re-mark'],['del','Remove']].map(b=>`<button data-a="${b[0]}">${b[1]}</button>`).join('')}</div></div>`).join('')||'<p class="note">Cats you add will be listed here.</p>';
  cats.forEach(c=>{$('n-'+c.id).value=c.name;$('h-'+c.id).value=show(c.h)});mark()}
 $('list').addEventListener('focusin',e=>{const d=e.target.closest('.cat');if(d&&d.dataset.id!==sel){sel=d.dataset.id;mark();paint()}if(e.target.dataset.f)e.target.fresh=true});
 $('list').oninput=e=>{const c=cats.find(c=>c.id===e.target.closest('.cat').dataset.id),f=e.target.dataset.f;if(f==='h'&&!(+e.target.value>0))return;if(e.target.fresh){snap();e.target.fresh=false}if(f==='name')c.name=e.target.value;else{c.h=e.target.value/U();if(!moved)fit()}mark();paint();keep()};
@@ -146,7 +147,7 @@ const row=a=>{let x=0;a.forEach(c=>{const w=wid(c);c.x=x+w/2;c.y=0;x+=w*1.06})};
 $('even').onclick=()=>{snap();row([...cats].sort((a,b)=>a.x-b.x));fit();mark();keep()};
 $('sort').onclick=()=>{snap();row([...cats].sort((a,b)=>a.h-b.h));fit();mark();keep()};
 $('fit').onclick=fit;$('zin').onclick=()=>zoom(1.25);$('zout').onclick=()=>zoom(.8);
-$('undo').onclick=()=>{const l=hist.pop();if(!l)return;cats=l.cats;sample=l.sample;$('undo').disabled=!hist.length;list();moved?paint():fit();keep()};
+$('undo').onclick=()=>{const l=hist.pop();if(!l)return;cats=l.cats;$('undo').disabled=!hist.length;list();moved?paint():fit();keep()};
 
 /* ranges and display */
 function rlist(){$('ranges').innerHTML=ranges.map((r,i)=>`<div class="rg" data-i="${i}"><label>Label<input id="rn${i}" data-f="n" maxlength="30"></label><label>From<input id="ra${i}" data-f="a" type="number" inputmode="decimal" step="any"></label><label>To<input id="rb${i}" data-f="b" type="number" inputmode="decimal" step="any"></label><button aria-label="Remove range">×</button></div>`).join('');
@@ -174,7 +175,7 @@ function flood(img,tol,edge,seeds){
  x.putImageData(D,0,0);return o}
 function plain(img){const x=img.getContext('2d'),c=[[0,0],[img.width-1,0],[0,img.height-1],[img.width-1,img.height-1]].map(a=>x.getImageData(...a,1,1).data);return c.every(a=>a[3]>200&&[0,1,2].every(j=>Math.abs(a[j]-c[0][j])<14))}
 function open(img,cat){E={src:img,cat,paw:cat&&{...cat.paw},sh:cat&&{...cat.sh},crop:null,seeds:[],m:'paw',v:null};
- $('bg').checked=!cat&&plain(img);$('nm').value=cat?cat.name:'';$('nm').placeholder='Cat '+((sample?0:cats.length)+1);$('ht').value=cat?show(cat.h):show(10);$('hl').textContent='Height ('+unit+')';$('done').textContent=cat?'Save':'Put on chart';
+ $('bg').checked=!cat&&plain(img);$('nm').value=cat?cat.name:'';$('nm').placeholder='Cat '+(cats.length+1);$('ht').value=cat?show(cat.h):show(10);$('hl').textContent='Height ('+unit+')';$('done').textContent=cat?'Save':'Put on chart';
  if(!$('dlg').open)$('dlg').showModal();redo();mode('paw')}
 const redo=()=>{E.img=flood(E.src,+$('tol').value,$('bg').checked,E.seeds);look()};
 function mode(m){E.m=m;document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));look()}
@@ -205,7 +206,7 @@ $('done').onclick=()=>{
  if(r<0){$('tip').textContent='Nothing is left of the picture. Lower the strength or press Reset art.';return}
  const out=mk(r-l+1,b-t+1),dx=cx+l,dy=cy+t;out.getContext('2d',{willReadFrequently:true}).drawImage(E.img,-dx,-dy);
  const n={img:out,paw:{x:E.paw.x-dx,y:E.paw.y-dy},sh:{x:E.sh.x-dx,y:E.sh.y-dy},h:$('ht').value/U(),name:$('nm').value.trim()||$('nm').placeholder};
- snap();if(E.cat){const c=cats.find(c=>c.id===E.cat.id);Object.assign(c,n)}else{if(sample){cats=[];sample=false}Object.assign(n,{id:uid(),y:0,flip:false,x:0});const w=wid(n);n.x=cats.length?Math.max(...cats.map(c=>box(c).r))+w*.54:0;cats.push(n);sel=n.id}
+ snap();if(E.cat){const c=cats.find(c=>c.id===E.cat.id);Object.assign(c,n)}else{Object.assign(n,{id:uid(),y:0,flip:false,x:0});const w=wid(n);n.x=cats.length?Math.max(...cats.map(c=>box(c).r))+w*.54:0;cats.push(n);sel=n.id}
  list();fit();keep();say(n.name+' is on the chart. Drag to move; paws snap to the ground line.');next()};
 async function load(f){try{const u=URL.createObjectURL(f),i=new Image;i.src=u;await i.decode();const z=Math.min(1,1400/Math.max(i.naturalWidth,i.naturalHeight)),c=mk(i.naturalWidth*z,i.naturalHeight*z),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);open(c)}catch(e){say('That file could not be opened as a picture. Try a PNG or JPG.');next()}}
 const take=fs=>{const a=[...fs].filter(f=>f.type.startsWith('image/'));if(!a.length)return;const busy=!!E;q.push(...a);if(!busy)next()};
@@ -215,17 +216,13 @@ addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e
 /* remember in this browser */
 const DB=new Promise(r=>{try{const o=indexedDB.open('cat-heights',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onsuccess=()=>r(o.result);o.onerror=()=>r(null)}catch(e){r(null)}});
 let timer=0,warned=false;const keep=()=>{clearTimeout(timer);timer=setTimeout(async()=>{const db=await DB;if(!db)return;try{
- const a=sample?[]:cats.map(c=>{c.img.url=c.img.url||c.img.toDataURL('image/png');return{...c,img:c.img.url}});db.transaction('s','readwrite').objectStore('s').put({cats:a,sample,ranges,unit,back,lines,names},'v1')}catch(e){if(!warned){warned=true;say('This browser could not remember the chart. Save a picture before you close it.')}}},400)};
+ const a=cats.map(c=>{c.img.url=c.img.url||c.img.toDataURL('image/png');return{...c,img:c.img.url}});db.transaction('s','readwrite').objectStore('s').put({cats:a,ranges,unit,back,lines,names},'v1')}catch(e){if(!warned){warned=true;say('This browser could not remember the chart. Save a picture before you close it.')}}},400)};
 const pull=async u=>{const i=new Image;i.src=u;await i.decode();const c=mk(i.naturalWidth,i.naturalHeight);c.getContext('2d',{willReadFrequently:true}).drawImage(i,0,0);return c};
 
-/* sample cats */
-const art=(a,b,e,x='')=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="580" viewBox="0 0 400 290"><path d="M98 138C52 140 34 104 48 62C52 48 60 40 66 34" fill="none" stroke="${a}" stroke-width="17" stroke-linecap="round"/><g fill="${b}"><path id="r" d="M118 150C112 188 132 204 126 230L122 262Q122 272 132 272L150 272Q151 262 141 258L148 228C160 206 168 180 160 150Z"/><path d="M252 150L262 262Q261 272 271 272L289 272Q290 262 280 258L286 150Z"/></g><g fill="${a}"><path d="M86 152C84 116 126 108 172 114C210 118 230 106 256 102C276 98 286 84 300 74L322 116C312 140 304 176 276 186C244 196 200 190 170 188C140 188 122 198 104 190C90 184 86 168 86 152Z"/><path d="M87 150C78 190 104 206 96 234L92 268Q92 278 102 278L121 278Q122 268 111 264L119 232C142 210 152 184 142 150Z"/><path d="M234 150C234 190 242 224 238 268Q237 278 248 278L267 278Q268 268 257 264C258 230 272 200 276 156Z"/><path d="M280 84L281 36L306 58Q314 56 321 59L340 38L342 80C352 90 358 97 354 104C348 118 326 124 308 120C288 116 277 102 280 84Z"/></g>${x}<path d="M288 66L287 50L298 60Z" fill="${b}"/><ellipse cx="329" cy="86" rx="5" ry="6" fill="${e}"/><ellipse cx="330" cy="86" rx="1.8" ry="5" fill="#111"/><path d="M350 95L357 96L352 101Z" fill="#5b2f2c"/></svg>`);
-const tabby='<g fill="none" stroke="#5b4028" stroke-width="7" stroke-linecap="round"><path d="M130 114Q138 136 130 156M158 114Q166 138 158 162M186 116Q194 138 186 160M214 115Q220 134 214 152M98 200Q108 206 118 204M243 206Q252 210 262 206M46 76L58 82M44 98L58 98M306 60L307 72M314 60L315 72"/></g>';
 async function start(){
  const db=await DB,o=db&&await new Promise(r=>{const t=db.transaction('s').objectStore('s').get('v1');t.onsuccess=()=>r(t.result);t.onerror=()=>r(null)});
  if(o){({ranges,unit,back,lines,names}=o);$('unit').value=unit;$('back').value=back;$('lines').checked=lines;$('names').checked=names}
- if(o&&!o.sample){sample=false;cats=await Promise.all(o.cats.map(async c=>({...c,img:await pull(c.img)})));say('Your last chart is back.')}
- else{const m=async(u,name,h,flip)=>({id:uid(),img:await pull(u),paw:{x:500,y:556},sh:{x:504,y:206},name,h,x:0,y:0,flip});cats=[await m(art('#a9794c','#7d5533','#d9e36a',tabby),'Sample tabby',12,false),await m(art('#5d6b78','#434f5b','#f0b429'),'Sample gray',8.5,true)];row(cats)}
+ if(o&&!o.sample&&o.cats.length){cats=await Promise.all(o.cats.map(async c=>({...c,img:await pull(c.img)})));say('Your last chart is back.')}
  list();rlist();fit()}
 start().catch(()=>{list();fit()});
 
