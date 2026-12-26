@@ -228,9 +228,9 @@ start().catch(()=>{list();fit()});
 
 
 /* picture export */
-(async()=>{
- const local={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}};
- const d=window.claude?.use?await window.claude.use('downloads'):local;if(!d)return;$('save').hidden=false;
- $('save').onclick=()=>{const r=Math.max(2,Math.min(4,1800/W)),o=mk(W*r,H*r),x=o.getContext('2d');x.scale(r,r);draw(x,true);o.toBlob(async b=>{try{await d.save({filename:'cat-heights.png',data:b})}catch(e){say('The picture was not saved.')}},'image/png')}})();
+{
+ $('save').hidden=false;
+ $('save').onclick=()=>{const r=Math.max(2,Math.min(4,1800/W)),o=mk(W*r,H*r),x=o.getContext('2d');x.scale(r,r);draw(x,true);o.toBlob(b=>{if(!b){say('The picture was not saved.');return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='cat-heights.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},'image/png')};
+}
 }
 </script></body></html>
