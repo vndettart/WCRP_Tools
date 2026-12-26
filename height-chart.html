@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Cat height chart</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#241713;--ink:#fbe9df;--soft:#d8b7a6;--line:#4a2c20;--field:#1e130f;--pine:#5a2f20;--go:#ff8a4c;--goink:#1a0f0a;--mark:#ff8a4c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#3a2116 0%,transparent 60%),linear-gradient(180deg,#1a1210,#241713 40%,#2e1c16);min-height:100vh;color:var(--ink);font:400 16px/1.45 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip}
+h1,h2{font-weight:700;line-height:1.05;margin:0}h2{font-size:22px}p{margin:0}
+button,input,select{font:inherit;color:inherit;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--field);padding:0 12px}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--go);border-color:var(--go);color:var(--goink)}button[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#fff}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+label{display:grid;gap:3px;font-size:15px;color:var(--soft)}label input,label select{color:var(--ink);font-size:17px;width:100%}
+label.tick{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:16px}label.tick input{width:22px;min-height:22px;accent-color:#ff5f3d}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:14px max(16px,3vw);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(26px,5vw,35px);background:linear-gradient(90deg,#ffb35c,#ff5f3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+header a{color:var(--soft);font-size:15px;display:inline-block;padding:4px 0}
+footer{text-align:center;color:#b08d7c;font-size:14px;padding:0 16px 32px}
+#stage{display:block;width:100%;height:clamp(340px,58vh,640px);touch-action:none;cursor:grab}
+.bar{padding:10px max(16px,3vw);border-bottom:1.5px solid var(--line)}
+#say{min-height:1.45em;padding:8px max(16px,3vw) 0;color:var(--soft)}
+</style>
+<header><div><a href="index.html">← Daybreak Tools</a><h1>Cat height chart</h1></div><button class="go" id="add">Add cat art</button><input type="file" id="file" accept="image/*" multiple hidden></header>
+<canvas id="stage" tabindex="0" aria-label="Height chart. Drag cats to move them; arrow keys move the selected cat."></canvas>
+<div class="bar row">
+<button id="fit">Fit all</button><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button>
+<button id="even">Space evenly</button><button id="sort">Short to tall</button><button id="undo" disabled>Undo</button><button id="save" hidden>Save picture</button>
+</div>
+<p id="say" role="status">These two are samples. They disappear when you add your first cat.</p>
+<style>
+main{max-width:1240px;margin:auto;padding:16px max(16px,3vw) 48px;display:grid;gap:32px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+section{display:grid;gap:12px;align-content:start}
+.cat{display:grid;gap:8px;padding:12px 0;border-top:1.5px solid var(--line)}
+.cat.on{background:#33201a;margin-inline:-12px;padding-inline:12px;border-radius:8px}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px}.cat .row button{padding:0 10px;font-size:16px}
+.note{color:var(--soft);font-size:15px}
+.rg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;align-items:end}.rg button{padding:0}
+</style>
+<main><section><h2>Cats</h2><div id="list"></div></section>
+<section><h2>Height ranges</h2><p class="note">Add your server's ranges and they show as bands on the chart.</p><div id="ranges" style="display:grid;gap:8px"></div><button id="addr">Add a range</button>
+<h2 style="margin-top:16px">Display</h2>
+<div class="two"><label>Units<select id="unit"><option value="in">Inches</option><option value="cm">Centimeters</option></select></label><label>Backdrop<select id="back"><option value="moor">Sunrise</option><option value="plain">Plain</option></select></label></div>
+<label class="tick"><input type="checkbox" id="lines" checked>Show shoulder lines</label><label class="tick"><input type="checkbox" id="names" checked>Show names and heights</label>
+<p class="note">Your art stays on your device. The chart is remembered in this browser only.</p></section></main>
+<footer>Daybreak Tools :: created by V / Basilio</footer>
+<style>
+dialog{border:0;padding:0;width:100%;height:100%;max-width:100%;max-height:100%;background:var(--bg);color:var(--ink)}
+dialog[open]{display:flex;flex-direction:column}
+dialog>div{padding:8px 16px}#pic{flex:1;min-height:0;width:100%;touch-action:none;cursor:crosshair;background:#8a6a5c}
+#tip{font-weight:700;padding:10px 16px 0;min-height:calc(2.9em + 10px);flex:none}#tools button{flex:1 1 auto;padding:0 10px}
+#end{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto auto;gap:8px;align-items:end;padding-bottom:14px}
+@media(max-width:560px){#end{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+</style>
+<dialog id="dlg" aria-label="Mark paw and shoulder"><p id="tip" role="status"></p>
+<div class="row" id="tools"><button data-m="paw">Paw</button><button data-m="sh">Shoulder</button><button data-m="crop">Crop</button><button data-m="erase">Erase patch</button></div>
+<canvas id="pic"></canvas>
+<div class="row"><label class="tick"><input type="checkbox" id="bg">Remove background</label><label style="flex:1;min-width:130px">Strength<input type="range" id="tol" min="4" max="120" value="32" style="padding:0;min-height:26px;accent-color:#ff5f3d"></label><button id="reset">Reset art</button></div>
+<div id="end"><label>Name<input id="nm" maxlength="40" autocomplete="off"></label><label><span id="hl">Shoulder height</span><input id="ht" type="number" inputmode="decimal" min="0.1" step="any"></label><button id="cancel">Cancel</button><button class="go" id="done">Put on chart</button></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),st=$('stage'),g=st.getContext('2d'),pc=$('pic'),p=pc.getContext('2d');
+let cats=[],ranges=[],unit='in',back='moor',lines=true,names=true,sample=true,sel=null,hist=[],W=600,H=400,s=20,ox=0,oy=0,moved=false;
+const U=()=>unit==='cm'?2.54:1,show=v=>+(v*U()).toFixed(1),say=t=>$('say').textContent=t,uid=()=>Math.random().toString(36).slice(2);
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+const k=c=>c.h/(c.paw.y-c.sh.y),wid=c=>c.img.width*k(c),box=c=>{const q=k(c),w=wid(c);return{l:c.x-w/2,r:c.x+w/2,t:c.y+c.paw.y*q,b:c.y-(c.img.height-c.paw.y)*q}};
+const X=v=>v*s+ox,Y=v=>H-58+oy-v*s;
+const snap=()=>{hist.push({cats:cats.map(c=>({...c})),sample});if(hist.length>40)hist.shift();$('undo').disabled=false};
+
+/* chart drawing */
+function scene(g){
+ const gy=Y(0),plain=back==='plain',ink='#2a1610';
+ g.fillStyle=plain?'#fff':'#f8d9bb';g.fillRect(0,0,W,H);
+ if(!plain){
+  const hill=(c,a,b,o)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+8;x+=8)g.lineTo(x,gy-a-Math.sin(x/W*5+o)*b-Math.sin(x/W*11+o*2)*b*.3);g.lineTo(W+8,H);g.fill()};
+  g.fillStyle='#ffc27a';g.beginPath();g.arc(W*.74,gy-H*.36,Math.min(W,H)*.17,0,7);g.fill();
+  hill('#f0b58c',H*.3,H*.09,1);hill('#e39d74',H*.13,H*.06,3.4);
+ }
+ ranges.forEach((r,i)=>{if(!(r.b>r.a))return;const y=Y(r.b),h=(r.b-r.a)*s;g.fillStyle=['rgba(30,110,150,.3)','rgba(150,50,110,.24)','rgba(194,58,23,.17)','rgba(110,80,150,.2)'][i%4];g.fillRect(0,y,W,h);
+  if(r.n){g.fillStyle=ink;g.font='700 14px "Segoe UI",system-ui,sans-serif';g.textAlign='right';g.textBaseline='top';g.fillText(r.n,W-10,y+4)}});
+ g.fillStyle=plain?'#eee6e0':'#5a2f20';g.fillRect(0,gy,W,H-gy);
+ const u=U(),step=[1,2,5,10,20,50,100].find(n=>n/u*s>=26)||200;
+ g.lineWidth=1;g.textBaseline='middle';
+ for(let v=step;Y(v/u)>8;v+=step){const y=Math.round(Y(v/u))+.5;g.strokeStyle='rgba(70,25,10,.16)';g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+}
+function rule(g){
+ const u=U(),step=[1,2,5,10,20,50,100].find(n=>n/u*s>=26)||200;
+ g.fillStyle='#33201a';g.fillRect(0,0,46,H);g.fillStyle='#fff';g.strokeStyle='#fff';g.font='700 14px "Segoe UI",system-ui,sans-serif';g.textAlign='right';g.textBaseline='middle';
+ for(let v=0;Y(v/u)>8;v+=step){const y=Y(v/u);if(y>H)continue;g.fillText(v,32,y);g.fillRect(37,y-1,9,2)}
+ g.textAlign='center';g.fillText(unit,23,H-14);
+}
+function draw(g=st.getContext('2d'),final){
+ g.save();scene(g);
+ for(const c of cats){const b=box(c),w=(b.r-b.l)*s,h=(b.t-b.b)*s;
+  g.save();g.translate(X(c.x),Y(b.t));if(c.flip)g.scale(-1,1);g.imageSmoothingQuality='high';g.drawImage(c.img,-w/2,0,w,h);g.restore();
+  if(c.id===sel&&!final){g.strokeStyle='#ff5f3d';g.lineWidth=2;g.setLineDash([6,5]);g.strokeRect(X(b.l),Y(b.t),w,h);g.setLineDash([])}}
+ if(lines)for(const c of cats){const b=box(c),q=k(c),x=X(c.flip?b.r-c.sh.x*q:b.l+c.sh.x*q),y=Y(c.y+c.h);
+  for(const[col,wd]of[['rgba(255,255,255,.75)',4],['#c23a17',2]]){g.strokeStyle=col;g.lineWidth=wd;g.setLineDash([8,5]);g.beginPath();g.moveTo(46,y);g.lineTo(x,y);g.stroke()}
+  g.setLineDash([]);g.fillStyle='#c23a17';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,5,0,7);g.fill();g.stroke()}
+ if(names){g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle=back==='plain'?'#2a1610':'#fff';
+  for(const c of cats){const y=Math.min(H-30,Y(0)+26);g.font='700 17px "Segoe UI",system-ui,sans-serif';g.fillText(c.name,X(c.x),y);g.font='700 15px "Segoe UI",system-ui,sans-serif';g.fillText(show(c.h)+' '+unit,X(c.x),y+19)}}
+ rule(g);g.restore();
+}
+let raf=0;const paint=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const r=devicePixelRatio||1;g.setTransform(r,0,0,r,0,0);draw(g)})};
+function fit(){moved=false;oy=0;if(cats.length){const b=cats.map(box),l=Math.min(...b.map(v=>v.l)),r=Math.max(...b.map(v=>v.r)),t=Math.max(...b.map(v=>v.t),...ranges.map(v=>v.b||0));
+ s=Math.max(.5,Math.min((W-46-28)/(r-l),(H-58-22)/t));ox=46+(W-46)/2-(l+r)/2*s}paint()}
+function zoom(f,x=W/2,y=Y(0)){const n=Math.max(.5,Math.min(400,s*f)),q=n/s;ox=x-(x-ox)*q;const base=H-58;oy=y-(y-base-oy)*q-base;s=n;moved=true;paint()}
+const size=new ResizeObserver(()=>{const r=devicePixelRatio||1;W=st.clientWidth;H=st.clientHeight;st.width=W*r;st.height=H*r;moved?paint():fit()});size.observe(st);
+
+/* dragging on the chart */
+const pts=new Map;let drag=null,pin=null;
+const at=e=>{const r=e.currentTarget.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+function hit(m){let loose=null;for(let i=cats.length-1;i>=0;i--){const c=cats[i],b=box(c),q=k(c)*s,ix=(c.flip?X(b.r)-m.x:m.x-X(b.l))/q,iy=(m.y-Y(b.t))/q;
+ if(ix<0||iy<0||ix>=c.img.width||iy>=c.img.height)continue;if(c.img.getContext('2d').getImageData(ix|0,iy|0,1,1).data[3]>20)return c;loose=loose||c}return loose}
+st.onpointerdown=e=>{const m=at(e);st.setPointerCapture(e.pointerId);pts.set(e.pointerId,m);
+ if(pts.size===2){drag=null;const[a,b]=[...pts.values()];pin=Math.hypot(a.x-b.x,a.y-b.y);return}
+ const c=hit(m);sel=c?.id??null;mark();drag={c,m,x:c?c.x:ox,y:c?c.y:oy,on:false};paint()};
+st.onpointermove=e=>{const m=at(e);if(!pts.has(e.pointerId)){st.style.cursor=hit(m)?'move':'grab';return}pts.set(e.pointerId,m);
+ if(pts.size===2&&pin){const[a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);zoom(d/pin,(a.x+b.x)/2,(a.y+b.y)/2);pin=d;return}
+ if(!drag)return;const dx=m.x-drag.m.x,dy=m.y-drag.m.y;if(!drag.on){if(Math.hypot(dx,dy)<4)return;drag.on=true;if(drag.c)snap()}
+ if(drag.c){drag.c.x=drag.x+dx/s;const y=drag.y-dy/s;drag.c.y=Math.abs(y*s)<14?0:y}else{ox=drag.x+dx;oy=drag.y+dy}moved=true;paint()};
+st.onpointerup=st.onpointercancel=e=>{pts.delete(e.pointerId);pin=null;if(drag?.on&&drag.c)keep();drag=null};
+st.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const m=at(e);zoom(Math.exp(-e.deltaY/300),m.x,m.y)},{passive:false});
+st.onkeydown=e=>{const c=cats.find(c=>c.id===sel),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!c||!d)return;e.preventDefault();if(!e.repeat)snap();c.x+=d[0]*4/s;c.y+=d[1]*4/s;moved=true;paint();keep()};
+
+/* cat list */
+const fmt=c=>{const t=Math.max(...cats.map(c=>c.h)),r=ranges.filter(r=>r.n&&c.h>=r.a&&c.h<=r.b).map(r=>r.n),o=[];if(cats.length>1)o.push(c.h===t?'Tallest':show(t-c.h)+' '+unit+' shorter than the tallest');if(r.length)o.push('In range: '+r.join(', '));if(c.y)o.push('Off the ground line');return o.join('. ')};
+const mark=()=>document.querySelectorAll('.cat').forEach(e=>{const c=cats.find(c=>c.id===e.dataset.id);e.classList.toggle('on',e.dataset.id===sel);if(c)e.querySelector('.note').textContent=fmt(c)});
+function list(){
+ $('list').innerHTML=cats.map(c=>`<div class="cat" data-id="${c.id}"><div class="two"><label>Name<input id="n-${c.id}" data-f="name" maxlength="40"></label><label>Shoulder height (${unit})<input id="h-${c.id}" data-f="h" type="number" inputmode="decimal" step="any" min="0.1"></label></div><p class="note"></p><div class="row">${[['flip','Flip'],['front','Forward'],['behind','Back'],['ground','To ground'],['mark','Re-mark'],['del','Remove']].map(b=>`<button data-a="${b[0]}">${b[1]}</button>`).join('')}</div></div>`).join('')||'<p class="note">No cats yet. Add a full-body picture to start.</p>';
+ cats.forEach(c=>{$('n-'+c.id).value=c.name;$('h-'+c.id).value=show(c.h)});mark()}
+$('list').addEventListener('focusin',e=>{const d=e.target.closest('.cat');if(d&&d.dataset.id!==sel){sel=d.dataset.id;mark();paint()}if(e.target.dataset.f)e.target.fresh=true});
+$('list').oninput=e=>{const c=cats.find(c=>c.id===e.target.closest('.cat').dataset.id),f=e.target.dataset.f;if(f==='h'&&!(+e.target.value>0))return;if(e.target.fresh){snap();e.target.fresh=false}if(f==='name')c.name=e.target.value;else{c.h=e.target.value/U();if(!moved)fit()}mark();paint();keep()};
+$('list').onclick=e=>{const a=e.target.dataset.a;if(!a)return;const c=cats.find(c=>c.id===e.target.closest('.cat').dataset.id),i=cats.indexOf(c);sel=c.id;if(a==='mark'){open(c.img,c);return}
+ snap();if(a==='flip')c.flip=!c.flip;if(a==='ground')c.y=0;if(a==='del'){cats.splice(i,1);sel=null;say(c.name+' removed. Undo brings them back.')}
+ if(a==='front'&&i<cats.length-1)cats.splice(i,2,cats[i+1],c);if(a==='behind'&&i)cats.splice(i-1,2,c,cats[i-1]);
+ if(a==='del')list();else mark();paint();keep()};
+const row=a=>{let x=0;a.forEach(c=>{const w=wid(c);c.x=x+w/2;c.y=0;x+=w*1.06})};
+$('even').onclick=()=>{snap();row([...cats].sort((a,b)=>a.x-b.x));fit();mark();keep()};
+$('sort').onclick=()=>{snap();row([...cats].sort((a,b)=>a.h-b.h));fit();mark();keep()};
+$('fit').onclick=fit;$('zin').onclick=()=>zoom(1.25);$('zout').onclick=()=>zoom(.8);
+$('undo').onclick=()=>{const l=hist.pop();if(!l)return;cats=l.cats;sample=l.sample;$('undo').disabled=!hist.length;list();moved?paint():fit();keep()};
+
+/* ranges and display */
+function rlist(){$('ranges').innerHTML=ranges.map((r,i)=>`<div class="rg" data-i="${i}"><label>Label<input id="rn${i}" data-f="n" maxlength="30"></label><label>From<input id="ra${i}" data-f="a" type="number" inputmode="decimal" step="any"></label><label>To<input id="rb${i}" data-f="b" type="number" inputmode="decimal" step="any"></label><button aria-label="Remove range">×</button></div>`).join('');
+ ranges.forEach((r,i)=>{$('rn'+i).value=r.n;$('ra'+i).value=r.a==null?'':show(r.a);$('rb'+i).value=r.b==null?'':show(r.b)})}
+$('addr').onclick=()=>{ranges.push({n:'',a:null,b:null});rlist();$('rn'+(ranges.length-1)).focus()};
+$('ranges').oninput=e=>{const r=ranges[e.target.closest('.rg').dataset.i],f=e.target.dataset.f;r[f]=f==='n'?e.target.value:e.target.value===''?null:e.target.value/U();mark();moved?paint():fit();keep()};
+$('ranges').onclick=e=>{if(e.target.tagName!=='BUTTON')return;ranges.splice(e.target.closest('.rg').dataset.i,1);rlist();mark();paint();keep()};
+$('unit').onchange=e=>{unit=e.target.value;list();rlist();paint();keep()};$('back').onchange=e=>{back=e.target.value;paint();keep()};
+$('lines').onchange=e=>{lines=e.target.checked;paint();keep()};$('names').onchange=e=>{names=e.target.checked;paint();keep()};
+
+/* marking screen */
+let q=[],E=null;
+const TIP={paw:'Tap the bottom of a front paw. Drag to fine-tune.',sh:'Tap the top of the shoulder. Drag to fine-tune.',crop:'Drag a box around the one cat you want to keep.',erase:'Tap a leftover background patch to erase it.'};
+function flood(img,tol,edge,seeds){
+ const w=img.width,h=img.height,o=mk(w,h),x=o.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);if(!edge&&!seeds.length)return o;
+ const D=x.getImageData(0,0,w,h),d=D.data,gone=new Uint8Array(w*h),stack=new Int32Array(w*h);
+ const run=(start,R)=>{let n=0;const dist=i=>d[i*4+3]<20?0:Math.max(Math.abs(d[i*4]-R[0]),Math.abs(d[i*4+1]-R[1]),Math.abs(d[i*4+2]-R[2]));
+  const put=i=>{if(!gone[i]&&dist(i)<=tol){gone[i]=1;stack[n++]=i}};start.forEach(put);
+  const cut=[];while(n){const i=stack[--n],c=i%w;cut.push(i);if(c)put(i-1);if(c<w-1)put(i+1);if(i>=w)put(i-w);if(i<w*(h-1))put(i+w)}
+  for(const i of cut)for(const j of[i-1,i+1,i-w,i+w])if(j>=0&&j<w*h&&!gone[j]){const a=Math.min(1,dist(j)/(tol*3+1));d[j*4+3]=Math.min(d[j*4+3],Math.round(255*Math.max(.15,a)))}
+  for(const i of cut)d[i*4+3]=0};
+ const px=i=>[d[i*4],d[i*4+1],d[i*4+2]];
+ if(edge){const e=[];for(let i=0;i<w;i++)e.push(i,(h-1)*w+i);for(let i=0;i<h;i++)e.push(i*w,i*w+w-1);const cs=[0,w-1,(h-1)*w,h*w-1].map(px);run(e,[0,1,2].map(j=>(cs[0][j]+cs[1][j]+cs[2][j]+cs[3][j])/4))}
+ for(const z of seeds){const i=z.y*w+z.x;if(!gone[i])run([i],px(i))}
+ x.putImageData(D,0,0);return o}
+function plain(img){const x=img.getContext('2d'),c=[[0,0],[img.width-1,0],[0,img.height-1],[img.width-1,img.height-1]].map(a=>x.getImageData(...a,1,1).data);return c.every(a=>a[3]>200&&[0,1,2].every(j=>Math.abs(a[j]-c[0][j])<14))}
+function open(img,cat){E={src:img,cat,paw:cat&&{...cat.paw},sh:cat&&{...cat.sh},crop:null,seeds:[],m:'paw',v:null};
+ $('bg').checked=!cat&&plain(img);$('nm').value=cat?cat.name:'';$('nm').placeholder='Cat '+((sample?0:cats.length)+1);$('ht').value=cat?show(cat.h):show(10);$('hl').textContent='Height ('+unit+')';$('done').textContent=cat?'Save':'Put on chart';
+ if(!$('dlg').open)$('dlg').showModal();redo();mode('paw')}
+const redo=()=>{E.img=flood(E.src,+$('tol').value,$('bg').checked,E.seeds);look()};
+function mode(m){E.m=m;document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));look()}
+const good=()=>E.paw&&E.sh&&E.paw.y-E.sh.y>3;
+function look(m){if(!E)return;const r=devicePixelRatio||1,w=pc.clientWidth,h=pc.clientHeight;if(!w)return;if(pc.width!==Math.round(w*r)||pc.height!==Math.round(h*r)){pc.width=Math.round(w*r);pc.height=Math.round(h*r)}
+ p.setTransform(r,0,0,r,0,0);p.clearRect(0,0,w,h);const z=Math.min((w-24)/E.img.width,(h-24)/E.img.height),x0=(w-E.img.width*z)/2,y0=(h-E.img.height*z)/2;E.v={z,x0,y0};
+ p.drawImage(E.img,x0,y0,E.img.width*z,E.img.height*z);
+ if(E.crop){const c=E.crop;p.fillStyle='rgba(0,0,0,.5)';p.beginPath();p.rect(0,0,w,h);p.rect(x0+c.x*z,y0+c.y*z,c.w*z,c.h*z);p.fill('evenodd')}
+ const dot=(a,col,t)=>{if(!a)return;const x=x0+a.x*z,y=y0+a.y*z;for(const[c,l]of[['#fff',4],[col,2]]){p.strokeStyle=c;p.lineWidth=l;p.beginPath();p.moveTo(0,y);p.lineTo(w,y);p.stroke()}p.fillStyle=col;p.strokeStyle='#fff';p.lineWidth=2;p.beginPath();p.arc(x,y,7,0,7);p.fill();p.stroke();p.font='700 15px "Segoe UI",system-ui,sans-serif';p.textAlign='left';p.lineWidth=4;p.strokeText(t,8,y-8);p.fillText(t,8,y-8)};
+ dot(E.sh,'#c23a17','Top of shoulder');dot(E.paw,'#1f6f8b','Bottom of paw');
+ if(m&&(E.m==='paw'||E.m==='sh')){const R=58,a=E[E.m],cx=m.x>w/2?R+12:w-R-12,cy=R+12,f=Math.max(z*3,1);p.save();p.beginPath();p.arc(cx,cy,R,0,7);p.fillStyle='#8a6a5c';p.fill();p.clip();p.drawImage(E.img,cx-a.x*f,cy-a.y*f,E.img.width*f,E.img.height*f);p.strokeStyle='#c23a17';p.lineWidth=1.5;p.beginPath();p.moveTo(cx-R,cy);p.lineTo(cx+R,cy);p.moveTo(cx,cy-R);p.lineTo(cx,cy+R);p.stroke();p.restore();p.strokeStyle='#fff';p.lineWidth=4;p.beginPath();p.arc(cx,cy,R,0,7);p.stroke()}
+ $('done').disabled=!good()||!(+$('ht').value>0);$('tip').textContent=E.paw&&E.sh&&!good()?'The shoulder mark needs to sit above the paw mark.':TIP[E.m]}
+const ip=e=>{const m=at(e),v=E.v;return{x:Math.max(0,Math.min(E.img.width-1,(m.x-v.x0)/v.z)),y:Math.max(0,Math.min(E.img.height-1,(m.y-v.y0)/v.z))}};
+let hold=null;
+pc.onpointerdown=e=>{if(hold)return;pc.setPointerCapture(e.pointerId);const a=ip(e),m=at(e);hold={a,id:e.pointerId};
+ if(E.m==='erase'){E.seeds.push({x:a.x|0,y:a.y|0});redo();return}
+ if(E.m!=='crop'){for(const n of['paw','sh'])if(E[n]&&Math.hypot(E[n].x-a.x,E[n].y-a.y)*E.v.z<22&&E.m!==n){const o=E[E.m];if(o)mode(n)}E[E.m]=a;look(m)}};
+pc.onpointermove=e=>{if(!hold||hold.id!==e.pointerId)return;const a=ip(e);if(E.m==='crop'){const b=hold.a;E.crop={x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x),h:Math.abs(a.y-b.y)};look()}else if(E.m!=='erase'){E[E.m]=a;look(at(e))}};
+pc.onpointerup=pc.onpointercancel=()=>{if(!hold)return;hold=null;if(E.crop&&(E.crop.w<12||E.crop.h<12))E.crop=null;if(E.m==='paw'&&!E.sh)mode('sh');else look()};
+$('tools').onclick=e=>e.target.dataset.m&&mode(e.target.dataset.m);$('bg').onchange=redo;$('tol').onchange=redo;$('ht').oninput=()=>look();
+$('reset').onclick=()=>{E.seeds=[];E.crop=null;$('bg').checked=false;redo()};
+const pics=new ResizeObserver(()=>look());pics.observe(pc);
+function next(){E=null;const f=q.shift();if(!f){$('dlg').close();return}load(f)}
+$('cancel').onclick=next;$('dlg').addEventListener('cancel',e=>{e.preventDefault();next()});
+$('done').onclick=()=>{
+ const c=E.crop||{x:0,y:0,w:E.img.width,h:E.img.height},cx=Math.floor(c.x),cy=Math.floor(c.y),cw=Math.max(1,Math.floor(c.w)),ch=Math.max(1,Math.floor(c.h)),d=E.img.getContext('2d').getImageData(cx,cy,cw,ch).data;
+ let l=cw,t=ch,r=-1,b=-1;for(let y=0;y<ch;y++)for(let x=0;x<cw;x++)if(d[(y*cw+x)*4+3]>12){if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y}
+ if(r<0){$('tip').textContent='Nothing is left of the picture. Lower the strength or press Reset art.';return}
+ const out=mk(r-l+1,b-t+1),dx=cx+l,dy=cy+t;out.getContext('2d',{willReadFrequently:true}).drawImage(E.img,-dx,-dy);
+ const n={img:out,paw:{x:E.paw.x-dx,y:E.paw.y-dy},sh:{x:E.sh.x-dx,y:E.sh.y-dy},h:$('ht').value/U(),name:$('nm').value.trim()||$('nm').placeholder};
+ snap();if(E.cat){const c=cats.find(c=>c.id===E.cat.id);Object.assign(c,n)}else{if(sample){cats=[];sample=false}Object.assign(n,{id:uid(),y:0,flip:false,x:0});const w=wid(n);n.x=cats.length?Math.max(...cats.map(c=>box(c).r))+w*.54:0;cats.push(n);sel=n.id}
+ list();fit();keep();say(n.name+' is on the chart. Drag to move; paws snap to the ground line.');next()};
+async function load(f){try{const u=URL.createObjectURL(f),i=new Image;i.src=u;await i.decode();const z=Math.min(1,1400/Math.max(i.naturalWidth,i.naturalHeight)),c=mk(i.naturalWidth*z,i.naturalHeight*z),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);open(c)}catch(e){say('That file could not be opened as a picture. Try a PNG or JPG.');next()}}
+const take=fs=>{const a=[...fs].filter(f=>f.type.startsWith('image/'));if(!a.length)return;const busy=!!E;q.push(...a);if(!busy)next()};
+$('add').onclick=()=>$('file').click();$('file').onchange=e=>{take(e.target.files);e.target.value=''};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();take(e.dataTransfer.files)});addEventListener('paste',e=>take(e.clipboardData.files));
+
+/* remember in this browser */
+const DB=new Promise(r=>{try{const o=indexedDB.open('cat-heights',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onsuccess=()=>r(o.result);o.onerror=()=>r(null)}catch(e){r(null)}});
+let timer=0,warned=false;const keep=()=>{clearTimeout(timer);timer=setTimeout(async()=>{const db=await DB;if(!db)return;try{
+ const a=sample?[]:cats.map(c=>{c.img.url=c.img.url||c.img.toDataURL('image/png');return{...c,img:c.img.url}});db.transaction('s','readwrite').objectStore('s').put({cats:a,sample,ranges,unit,back,lines,names},'v1')}catch(e){if(!warned){warned=true;say('This browser could not remember the chart. Save a picture before you close it.')}}},400)};
+const pull=async u=>{const i=new Image;i.src=u;await i.decode();const c=mk(i.naturalWidth,i.naturalHeight);c.getContext('2d',{willReadFrequently:true}).drawImage(i,0,0);return c};
+
+/* sample cats */
+const art=(a,b,e,x='')=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="580" viewBox="0 0 400 290"><path d="M98 138C52 140 34 104 48 62C52 48 60 40 66 34" fill="none" stroke="${a}" stroke-width="17" stroke-linecap="round"/><g fill="${b}"><path id="r" d="M118 150C112 188 132 204 126 230L122 262Q122 272 132 272L150 272Q151 262 141 258L148 228C160 206 168 180 160 150Z"/><path d="M252 150L262 262Q261 272 271 272L289 272Q290 262 280 258L286 150Z"/></g><g fill="${a}"><path d="M86 152C84 116 126 108 172 114C210 118 230 106 256 102C276 98 286 84 300 74L322 116C312 140 304 176 276 186C244 196 200 190 170 188C140 188 122 198 104 190C90 184 86 168 86 152Z"/><path d="M87 150C78 190 104 206 96 234L92 268Q92 278 102 278L121 278Q122 268 111 264L119 232C142 210 152 184 142 150Z"/><path d="M234 150C234 190 242 224 238 268Q237 278 248 278L267 278Q268 268 257 264C258 230 272 200 276 156Z"/><path d="M280 84L281 36L306 58Q314 56 321 59L340 38L342 80C352 90 358 97 354 104C348 118 326 124 308 120C288 116 277 102 280 84Z"/></g>${x}<path d="M288 66L287 50L298 60Z" fill="${b}"/><ellipse cx="329" cy="86" rx="5" ry="6" fill="${e}"/><ellipse cx="330" cy="86" rx="1.8" ry="5" fill="#111"/><path d="M350 95L357 96L352 101Z" fill="#5b2f2c"/></svg>`);
+const tabby='<g fill="none" stroke="#5b4028" stroke-width="7" stroke-linecap="round"><path d="M130 114Q138 136 130 156M158 114Q166 138 158 162M186 116Q194 138 186 160M214 115Q220 134 214 152M98 200Q108 206 118 204M243 206Q252 210 262 206M46 76L58 82M44 98L58 98M306 60L307 72M314 60L315 72"/></g>';
+async function start(){
+ const db=await DB,o=db&&await new Promise(r=>{const t=db.transaction('s').objectStore('s').get('v1');t.onsuccess=()=>r(t.result);t.onerror=()=>r(null)});
+ if(o){({ranges,unit,back,lines,names}=o);$('unit').value=unit;$('back').value=back;$('lines').checked=lines;$('names').checked=names}
+ if(o&&!o.sample){sample=false;cats=await Promise.all(o.cats.map(async c=>({...c,img:await pull(c.img)})));say('Your last chart is back.')}
+ else{const m=async(u,name,h,flip)=>({id:uid(),img:await pull(u),paw:{x:500,y:556},sh:{x:504,y:206},name,h,x:0,y:0,flip});cats=[await m(art('#a9794c','#7d5533','#d9e36a',tabby),'Sample tabby',12,false),await m(art('#5d6b78','#434f5b','#f0b429'),'Sample gray',8.5,true)];row(cats)}
+ list();rlist();fit()}
+start().catch(()=>{list();fit()});
+
+
+/* picture export */
+(async()=>{
+ const local={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}};
+ const d=window.claude?.use?await window.claude.use('downloads'):local;if(!d)return;$('save').hidden=false;
+ $('save').onclick=()=>{const r=Math.max(2,Math.min(4,1800/W)),o=mk(W*r,H*r),x=o.getContext('2d');x.scale(r,r);draw(x,true);o.toBlob(async b=>{try{await d.save({filename:'cat-heights.png',data:b})}catch(e){say('The picture was not saved.')}},'image/png')}})();
+}
+</script></body></html>
