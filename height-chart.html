@@ -102,7 +102,7 @@ function draw(g=st.getContext('2d'),final){
   g.save();g.translate(X(c.x),Y(b.t));if(c.flip)g.scale(-1,1);g.imageSmoothingQuality='high';g.drawImage(c.img,-w/2,0,w,h);g.restore();
   if(c.id===sel&&!final){g.strokeStyle='#c23a5e';g.lineWidth=2;g.setLineDash([6,5]);g.strokeRect(X(b.l),Y(b.t),w,h);g.setLineDash([])}}
  if(lines)for(const c of cats){const b=box(c),q=k(c),x=X(c.flip?b.r-c.sh.x*q:b.l+c.sh.x*q),y=Y(c.y+c.h);
-  for(const[col,wd]of[['rgba(255,255,255,.75)',4],['#c23a17',2]]){g.strokeStyle=col;g.lineWidth=wd;g.setLineDash([8,5]);g.beginPath();g.moveTo(46,y);g.lineTo(x,y);g.stroke()}
+  for(const[col,wd]of[['rgba(255,255,255,.3)',2.5],['rgba(194,58,23,.5)',1]]){g.strokeStyle=col;g.lineWidth=wd;g.setLineDash([8,5]);g.beginPath();g.moveTo(46,y);g.lineTo(x,y);g.stroke()}
   g.setLineDash([]);g.fillStyle='#c23a17';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,5,0,7);g.fill();g.stroke()}
  if(names){g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#43231b';
   for(const c of cats){const y=Math.min(H-30,Y(0)+26);g.font='700 17px "Segoe UI",system-ui,sans-serif';g.fillText(c.name,X(c.x),y);g.font='700 15px "Segoe UI",system-ui,sans-serif';g.fillText(show(c.h)+' '+unit,X(c.x),y+19)}}
