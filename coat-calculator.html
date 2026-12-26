@@ -118,6 +118,8 @@
         </select>
       </div>
       <div class="tiles" id="colors"></div>
+      <div class="sub" style="margin-top:24px;"><h3>Eye color</h3></div>
+      <div class="tiles" id="eyeColors"></div>
       <div class="traits" id="traits"></div>
       <p class="hint" id="maskNote" style="margin:16px 0 0;"></p>
     </div>
@@ -200,6 +202,7 @@
   var FUR = [["short","Short"],["long","Long"]];
   var EYES = [["gold","Gold"],["green","Green"],["copper","Copper"],["hazel","Hazel"],["blue","Blue"],["odd","Odd (blue and gold)"]];
   var EYE_ALL = EYES.concat([["pink","Pale pink"]]);
+  var EYE_HEX = { gold:{hex:"#e3ac34"}, green:{hex:"#86a94f"}, copper:{hex:"#a8501f"}, hazel:{hex:"#856a2f"}, blue:{hex:"#7db3dc"}, odd:{hex:"#7db3dc",hex2:"#e3ac34"}, pink:{hex:"#f3bcbc"} };
 
   function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
   function whiteOf(c){ return c.white ? "all" : c.spotted ? c.spottingGrade : "none"; }
@@ -612,11 +615,15 @@
 
   function showChances(){
     var r = chances(parentGenes("sire"), parentGenes("dam")), o = r.color[$("sexView").value];
+    function tile(i, p, label){ return '<div class="tile" style="background:'+paint(i)+';color:'+textOn(i.hex)+'"><b>'+pct(p)+'</b><span>'+label+'</span></div>'; }
     $("colors").innerHTML = Object.keys(o).sort(function(a,b){ return o[b]-o[a]; }).map(function(id){
       var i = id==="white" ? { name:"solid white", hex:"#fffdf8" } : id==="albino" ? { name:"albino", hex:"#fdeee6" } : colorInfo(id);
-      return '<div class="tile" style="background:'+paint(i)+';color:'+textOn(i.hex)+'"><b>'+pct(o[id])+'</b><span>'+cap(i.name)+' coat</span></div>';
+      return tile(i, o[id], cap(i.name)+" coat");
     }).join("");
-    $("traits").innerHTML = [["Pattern",PATTERN,r.pattern],["White markings",WHITE,r.white],["Fur length",FUR,r.fur],["Silver or smoke",SILVER,r.silver],["Color type",CTYPE,r.ctype],["Eye color",EYE_ALL,r.eyes]].map(function(t){
+    $("eyeColors").innerHTML = EYE_ALL.filter(function(x){ return r.eyes[x[0]]>0; }).sort(function(a,b){ return r.eyes[b[0]]-r.eyes[a[0]]; }).map(function(x){
+      return tile(EYE_HEX[x[0]], r.eyes[x[0]], x[1]);
+    }).join("");
+    $("traits").innerHTML = [["Pattern",PATTERN,r.pattern],["White markings",WHITE,r.white],["Fur length",FUR,r.fur],["Silver or smoke",SILVER,r.silver],["Color type",CTYPE,r.ctype]].map(function(t){
       return '<div><h3>'+t[0]+'</h3>'+t[1].filter(function(x){ return t[2][x[0]]>0; }).sort(function(a,b){ return t[2][b[0]]-t[2][a[0]]; }).map(function(x){
         var p = t[2][x[0]]; return '<div class="odd"><b>'+pct(p)+'</b><span>'+x[1]+'</span><i style="--p:'+(p*100).toFixed(2)+'%"></i></div>';
       }).join("")+'</div>';
