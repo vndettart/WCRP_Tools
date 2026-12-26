@@ -8,328 +8,130 @@
 <style>
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
-  body{
-    color:var(--text-hi);
-    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-    min-height:100vh;
-    padding-bottom:80px;
-  }
-  header{
-    padding:32px 20px 18px;
-    text-align:center;
-  }
+  body{ color:var(--text-hi); font-family:'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; min-height:100vh; padding-bottom:80px; }
+  header{ padding:32px 20px 18px; text-align:center; }
   header h1{
-    margin:0 0 6px;
-    font-size:2rem;
-    letter-spacing:0.5px;
+    margin:0 0 6px; font-size:2rem; letter-spacing:0.5px;
     background:linear-gradient(90deg, var(--ember-3), var(--ember-2));
-    -webkit-background-clip:text;
-    background-clip:text;
-    color:transparent;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
   }
-  header p{
-    margin:0;
-    color:var(--text-mid);
-    font-size:0.95rem;
-    max-width:680px;
-    margin-inline:auto;
-  }
+  header p{ margin:0 auto; color:var(--text-mid); font-size:0.95rem; max-width:680px; }
+  .wrap{ max-width:980px; margin:0 auto; padding:0 16px; }
 
-  .wrap{
-    max-width:980px;
-    margin:0 auto;
-    padding:0 16px;
-  }
+  section.card{ background:linear-gradient(180deg, var(--card), var(--card-2)); border:1px solid var(--card-border); border-radius:var(--radius); margin:20px 0; overflow:hidden; }
+  .card-head{ padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .card-head h2{ margin:0; font-size:1.08rem; display:flex; align-items:center; gap:10px; }
+  .card-body{ padding:16px 20px 20px; border-top:1px solid var(--card-border); }
+  .hint{ font-size:0.82rem; color:var(--text-lo); line-height:1.5; }
 
-  section.card{
-    background:linear-gradient(180deg, var(--card), var(--card-2));
-    border:1px solid var(--card-border);
-    border-radius:var(--radius);
-    margin:20px 0;
-    overflow:hidden;
+  .parents{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; }
+  @media (max-width:700px){ .parents{ grid-template-columns:minmax(0,1fr); } }
+  .col{ display:grid; gap:12px; }
+  .cat{ background:var(--inset); border:1px solid var(--card-border); border-radius:12px; padding:14px; }
+  .cat h3{ margin:0 0 8px; font-size:1rem; }
+  .says{ margin:0 0 14px; font-size:1.05rem; line-height:1.45; min-height:4.35em; }
+  .gp .says{ font-size:0.92rem; }
+  .fields{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  label.f{ display:grid; gap:4px; font-size:0.82rem; color:var(--text-mid); }
+  select, input[type=text]{
+    background:var(--field); border:1px solid var(--card-border); color:var(--text-hi);
+    padding:9px 8px; border-radius:8px; font:inherit; font-size:0.95rem; width:100%; min-height:42px;
   }
-  .card-head{
-    padding:16px 20px;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    flex-wrap:wrap;
-  }
-  .card-head h2{
-    margin:0;
-    font-size:1.08rem;
-    display:flex;
-    align-items:center;
-    gap:10px;
-  }
-  .card-head .icon{ font-size:1.15rem; }
-  .card-body{
-    padding:0 20px 20px;
-    border-top:1px solid var(--card-border);
-    padding-top:16px;
-  }
+  @media (max-width:700px){ select, input[type=text]{ font-size:16px; } }
+  select:disabled{ opacity:0.55; }
+  select:focus-visible, input:focus-visible, button:focus-visible, summary:focus-visible{ outline:3px solid var(--focus); outline-offset:1px; }
+  details{ margin-top:12px; font-size:0.85rem; color:var(--text-mid); }
+  summary{ cursor:pointer; padding:6px 0; }
+  .mono{ font-family:'Courier New',monospace; }
+  input.geno{ font-family:'Courier New',monospace; }
+  input.geno.invalid{ border-color:var(--ember-1); }
+  input.geno.applied{ border-color:var(--good); }
+  .options{ display:flex; flex-wrap:wrap; gap:12px 24px; align-items:end; margin-top:16px; }
+  .options label.f{ flex:1 1 260px; }
+  label.tick{ display:flex; align-items:center; gap:8px; min-height:42px; font-size:0.95rem; }
+  label.tick input{ width:20px; height:20px; accent-color:var(--ember-2); }
 
-  .lineage-split{
-    display:grid;
-    grid-template-columns:1fr auto 1fr;
-    gap:18px;
-    align-items:start;
-  }
-  @media (max-width:760px){
-    .lineage-split{ grid-template-columns:1fr; }
-    .cross-col{ order:2; padding:6px 0 !important; }
-    .lineage-col.dam{ order:3; }
-  }
-  .cross-col{
-    display:flex; align-items:center; justify-content:center; padding-top:80px;
-  }
-  .cross-badge{
-    width:38px; height:38px; border-radius:50%;
-    background:linear-gradient(135deg, var(--btn-1), var(--btn-2));
-    color:var(--btn-text); display:flex; align-items:center; justify-content:center;
-    font-weight:700; font-size:1.1rem;
-  }
-  .side-label{
-    font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em;
-    color:var(--text-lo); text-align:center; margin-bottom:10px;
-  }
-  .gp-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  .tiles{ display:grid; grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:10px; }
+  .tile{ aspect-ratio:1; border-radius:12px; padding:12px; display:flex; flex-direction:column; justify-content:flex-end; border:1px solid rgba(67,35,27,0.25); }
+  .tile b{ font-size:1.9rem; line-height:1.05; }
+  .tile span{ font-size:0.92rem; line-height:1.25; font-weight:600; }
+  .traits{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:22px 28px; margin-top:24px; }
+  .traits h3, .sub{ margin:0 0 8px; font-size:0.98rem; }
+  .sub{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+  .sub h3{ margin:0; font-size:0.98rem; }
+  .sub select{ width:auto; }
+  .odd{ display:grid; grid-template-columns:3.6em minmax(0,1fr); gap:2px 8px; margin-bottom:9px; font-size:0.92rem; }
+  .odd b{ color:var(--ember-3); text-align:right; }
+  .odd i{ grid-column:2; height:7px; border-radius:4px; background:var(--hover); overflow:hidden; }
+  .odd i::before{ content:""; display:block; height:100%; width:var(--p); border-radius:4px; background:linear-gradient(90deg, var(--btn-1), var(--btn-2)); }
 
-  .char-card{
-    background:var(--field);
-    border:1px solid var(--card-border);
-    border-radius:10px;
-    padding:12px;
-    margin-bottom:10px;
-  }
-  .char-card.parent-card{ background:var(--inset); padding:14px; }
-  .char-head{
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    gap:6px;
-    margin-bottom:8px;
-    font-weight:600;
-    font-size:0.85rem;
-  }
-  .parent-card .char-head{ font-size:0.95rem; }
-  .sex-icon.M{ color:#2f6ea8; }
-  .sex-icon.F{ color:var(--ember-3); }
+  button{ font:inherit; cursor:pointer; }
+  button.btn{ background:linear-gradient(135deg, var(--btn-1), var(--btn-2)); color:var(--btn-text); border:0; font-weight:700; padding:0 20px; min-height:44px; border-radius:8px; }
+  .stepper{ display:flex; align-items:center; gap:10px; }
+  .stepper button{ width:44px; height:44px; border-radius:8px; border:1px solid var(--card-border); background:var(--field); color:var(--text-hi); font-size:1.2rem; }
+  .stepper span{ min-width:5.2em; text-align:center; font-weight:600; }
+  .roll{ display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; margin-bottom:16px; }
+  .litter{ display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:12px; }
+  .kit{ display:grid; grid-template-columns:52px minmax(0,1fr); gap:12px; background:var(--field); border:1px solid var(--card-border); border-radius:12px; padding:12px; align-items:start; }
+  .kit .sw{ width:52px; height:52px; border-radius:9px; border:1px solid rgba(67,35,27,0.25); }
+  .kit p{ margin:0; font-size:0.93rem; line-height:1.4; }
+  .kit .hint{ margin-top:4px; }
+  .kit .mono{ font-size:0.72rem; color:var(--text-lo); margin-top:5px; overflow-wrap:anywhere; }
 
-  .cat-art{ display:flex; justify-content:center; margin-bottom:8px; }
-  .cat-art svg{ width:100%; max-width:120px; height:auto; display:block; }
-  .parent-card .cat-art svg{ max-width:160px; }
-
-  .field-row{
-    display:flex;
-    flex-wrap:wrap;
-    gap:14px;
-    align-items:flex-end;
-    margin-bottom:14px;
-  }
-  .field{
-    display:flex;
-    flex-direction:column;
-    gap:6px;
-    flex:1 1 200px;
-  }
-  .field label{
-    font-size:0.82rem;
-    color:var(--text-mid);
-  }
-  input[type=text], input[type=number], select{
-    background:var(--field);
-    border:1px solid var(--card-border);
-    color:var(--text-hi);
-    padding:9px 10px;
-    border-radius:8px;
-    font-size:0.95rem;
-    outline:none;
-    width:100%;
-  }
-  select.trait-select{ font-size:0.82rem; padding:7px 8px; margin-bottom:6px; }
-  input:focus, select:focus{
-    border-color:var(--focus);
-    box-shadow:0 0 0 3px var(--glow);
-  }
-  .hint{
-    font-size:0.78rem;
-    color:var(--text-lo);
-    margin-top:-6px;
-    margin-bottom:10px;
-  }
-  .note{
-    font-size:0.8rem;
-    color:var(--text-lo);
-    background:var(--inset);
-    border:1px dashed var(--card-border);
-    border-radius:8px;
-    padding:8px 10px;
-    margin:10px 0;
-  }
-
-  .checks{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
-  .toggle-chip{
-    font-size:0.76rem;
-    font-weight:600;
-    padding:5px 10px;
-    border-radius:999px;
-    border:1px solid var(--card-border);
-    background:var(--field);
-    color:var(--text-mid);
-    cursor:pointer;
-  }
-  .toggle-chip[aria-pressed="true"]{
-    background:linear-gradient(135deg, var(--btn-1), var(--btn-2));
-    border-color:var(--ember-2);
-    color:var(--btn-text);
-  }
-  .toggle-chip:hover{ border-color:var(--ember-2); }
-
-  .geno-reveal{
-    margin-top:8px;
-    padding-top:8px;
-    border-top:1px dashed var(--card-border);
-    font-size:0.72rem;
-    color:var(--text-lo);
-    text-align:center;
-    font-family:'Courier New',monospace;
-  }
-  .geno-reveal b{ color:var(--ember-3); }
-  .mono-inline{ font-family:'Courier New',monospace; color:var(--ember-3); }
-  .geno-input-wrap{ margin-top:8px; }
-  .geno-input-wrap label{
-    display:block; font-size:0.68rem; color:var(--text-lo);
-    text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px;
-  }
-  input.geno-input{
-    font-family:'Courier New',monospace;
-    font-size:0.7rem;
-    padding:6px 7px;
-  }
-  input.geno-input.invalid{ border-color:#c0302a; box-shadow:0 0 0 2px rgba(192,48,42,0.18); }
-  input.geno-input.applied{ border-color:var(--good); }
-
-  .stepper{ display:flex; align-items:center; gap:8px; }
-  .stepper button{
-    width:28px; height:28px;
-    border-radius:6px;
-    border:1px solid var(--card-border);
-    background:var(--field);
-    color:var(--text-hi);
-    cursor:pointer;
-    font-size:1rem;
-    line-height:1;
-  }
-  .stepper button:hover{ background:var(--hover); border-color:var(--ember-2); }
-  .stepper span{ min-width:20px; text-align:center; font-weight:600; }
-
-  button.btn{
-    background:linear-gradient(135deg, var(--btn-1), var(--btn-2));
-    color:var(--btn-text);
-    border:none;
-    font-weight:700;
-    padding:10px 20px;
-    border-radius:8px;
-    cursor:pointer;
-    font-size:0.9rem;
-  }
-  button.btn:hover{ filter:brightness(1.08); }
-  button.btn.wide{ width:100%; max-width:280px; }
-
-  .btn-row{ display:flex; gap:14px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
-
-  .kitten-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fill, minmax(160px,1fr));
-    gap:12px;
-  }
-  .kitten-card{
-    background:var(--field);
-    border:1px solid var(--card-border);
-    border-radius:10px;
-    padding:12px;
-    text-align:center;
-  }
-  .kitten-card .desc{ font-size:0.82rem; font-weight:600; color:var(--text-hi); margin-top:4px; line-height:1.35; }
-  .kitten-card .geno{ font-size:0.68rem; color:var(--text-lo); margin-top:6px; font-family:'Courier New',monospace; word-break:break-word; }
-  .kitten-card .carry{ font-size:0.7rem; color:var(--ember-3); font-style:italic; margin-top:4px; }
-
-  .legend-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-    gap:10px 20px;
-    font-size:0.8rem;
-    color:var(--text-mid);
-    line-height:1.7;
-  }
+  .legend-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px 20px; font-size:0.84rem; color:var(--text-mid); line-height:1.6; }
   .legend-grid b{ color:var(--ember-3); font-family:'Courier New',monospace; }
-
-  footer{
-    max-width:980px;
-    margin:30px auto 0;
-    padding:0 16px;
-    text-align:center;
-    color:var(--text-lo);
-    font-size:0.78rem;
-    line-height:1.6;
-  }
-
-  ::-webkit-scrollbar{ width:10px; }
-  ::-webkit-scrollbar-thumb{ background:var(--card-border); border-radius:6px; }
+  footer{ max-width:980px; margin:30px auto 0; padding:0 16px; text-align:center; color:var(--text-lo); font-size:0.78rem; }
+  [hidden]{ display:none !important; }
 </style>
 </head>
 <body>
 
 <header>
   <h1>🧬 Coat Calculator</h1>
-  <p>Set coats across up to two generations, then generate a litter.</p>
+  <p>Describe both parents to see the chance of each kitten trait.</p>
 </header>
 
 <div class="wrap">
 
-  <!-- PEDIGREE -->
   <section class="card">
-    <div class="card-head">
-      <h2><span class="icon">🐾</span> Pedigree</h2>
-      <button type="button" class="toggle-chip" id="gpToggle" aria-pressed="true">Include grandparents</button>
-    </div>
+    <div class="card-head"><h2>Parents</h2></div>
     <div class="card-body">
-      <div class="hint" style="margin-bottom:14px;">Type an exact genotype into any cat's advanced field (e.g. <span class="mono-inline">O/Y bb° Dd Aa Mcmc Ss SmSl Ww Ll Ccs Ii WbWm</span>) to lock it in instead of guessing from grandparents.</div>
-      <div class="lineage-split" id="pedigree"></div>
-    </div>
-  </section>
-
-  <!-- LITTER CONTROLS -->
-  <section class="card">
-    <div class="card-head">
-      <h2><span class="icon">🎲</span> Generate a litter</h2>
-    </div>
-    <div class="card-body">
-      <div class="btn-row">
-        <div class="field" style="flex:0 0 auto;">
-          <label>Litter size</label>
-          <div class="stepper">
-            <button type="button" id="sizeDown">&minus;</button>
-            <span id="sizeVal">4</span>
-            <button type="button" id="sizeUp">+</button>
-          </div>
-        </div>
-        <button type="button" class="btn wide" id="generateBtn">Generate litter</button>
+      <div class="parents" id="parents"></div>
+      <div class="options">
+        <label class="tick"><input type="checkbox" id="useGP">Add grandparents</label>
+        <label class="f">Genes the parents could be hiding
+          <select id="hidden">
+            <option value="maybe">Count them as possible</option>
+            <option value="none">Assume none, unless a grandparent proves it</option>
+          </select>
+        </label>
       </div>
-      <div class="hint" style="margin-top:12px;">Each roll may reveal hidden genes the parents were carrying, that's why the litter changes even with the same pedigree.</div>
     </div>
   </section>
 
-  <!-- RESULTS -->
   <section class="card">
-    <div class="card-head">
-      <h2><span class="icon">🐱</span> The litter</h2>
-      <span class="hint" id="resultsSub" style="margin:0;"></span>
-    </div>
+    <div class="card-head"><h2>Kitten chances</h2></div>
     <div class="card-body">
-      <div class="kitten-grid" id="kittenGrid"></div>
+      <div class="sub"><h3>Coat color</h3>
+        <select id="sexView" aria-label="Which kittens to show coat colors for">
+          <option value="all">All kittens</option><option value="M">Toms only</option><option value="F">Mollies only</option>
+        </select>
+      </div>
+      <div class="tiles" id="colors"></div>
+      <div class="traits" id="traits"></div>
+      <p class="hint" id="maskNote" style="margin:16px 0 0;"></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Roll a litter</h2></div>
+    <div class="card-body">
+      <div class="roll">
+        <div class="stepper"><button type="button" id="sizeDown" aria-label="Fewer kittens">&minus;</button><span id="sizeVal"></span><button type="button" id="sizeUp" aria-label="More kittens">+</button></div>
+        <button type="button" class="btn" id="rollBtn">Roll again</button>
+      </div>
+      <div class="litter" id="litter"></div>
+      <details><summary>Parent genes used for this roll</summary><div class="mono" id="rolled" style="overflow-wrap:anywhere;line-height:1.7;"></div></details>
     </div>
   </section>
 
@@ -353,7 +155,7 @@
         <div><b>I / i</b> &mdash; silver/smoke inhibitor vs. none (pales the background on tabbies, frosts the undercoat on solids)</div>
         <div><b>Wb / Wm / wb</b> &mdash; wideband/tipping when I_: light (chinchilla, barely tipped) &gt; medium (shaded) &gt; heavy (full smoke/silver tabby) &mdash; how much of each hair carries color</div>
       </div>
-      <div class="hint" style="margin-top:14px;margin-bottom:0;">Spotting grade and tipping are polygenic in real cats, not single clean genes like the others above &mdash; they're modeled here the same simplified way as Brown/Tabby-pattern/C-locus, as ordered tiers rather than a true blend. Eye color is handled separately still: colorpoint/mink cats are always blue-eyed and albinos are always pink-eyed, but otherwise it's a weighted random pick that (like real cats) leans toward blue and odd-eyed the more white a kitten has.</div>
+      <div class="hint" style="margin-top:14px;margin-bottom:0;">White markings and tipping come from many genes in real cats. Here they're simplified into ordered tiers, like the other genes above.</div>
     </div>
   </section>
 
@@ -366,591 +168,241 @@
 <script>
 (function(){
   "use strict";
+  function $(id){ return document.getElementById(id); }
 
+  /* ---------------- traits and wording ---------------- */
+
+  // name, full-strength color, diluted name, diluted color
+  var BLACKS = {
+    black:     { full:["black","#3a332c"],           dilute:["blue-gray","#8b97a6"] },
+    chocolate: { full:["chocolate brown","#5c3823"], dilute:["lilac","#a9897a"] },
+    cinnamon:  { full:["cinnamon brown","#8f5a34"],  dilute:["fawn","#c9a67e"] }
+  };
+  var ORANGES = { full:["orange","#d9772f"], dilute:["cream","#f3d9ae"] };
+  var POINTS = { black:"seal", "blue-gray":"blue", "chocolate brown":"chocolate", lilac:"lilac", "cinnamon brown":"cinnamon", fawn:"fawn", orange:"flame", cream:"cream" };
+
+  // One color choice covers three genes: orange/black, brown, and dilute.
+  function colorId(c){ return c.base + "|" + (c.base==="orange" ? "" : c.brown) + "|" + (c.dilute ? "d" : "f"); }
+  function colorInfo(id){
+    var p = id.split("|"), k = p[2]==="d" ? "dilute" : "full";
+    if(p[0]==="orange") return { name:ORANGES[k][0], hex:ORANGES[k][1] };
+    var b = BLACKS[p[1]][k];
+    if(p[0]==="black") return { name:b[0], hex:b[1] };
+    return { name:(b[0]==="black" ? "" : b[0]==="blue-gray" ? "blue-cream " : b[0]+" ") + "tortoiseshell", hex:b[1], hex2:ORANGES[k][1] };
+  }
+  var COLOR_IDS = ["black|black|f","black|black|d","black|chocolate|f","black|chocolate|d","black|cinnamon|f","black|cinnamon|d","orange||f","orange||d"];
+  var TORTIE_IDS = ["tortie|black|f","tortie|black|d","tortie|chocolate|f","tortie|chocolate|d","tortie|cinnamon|f","tortie|cinnamon|d"];
+
+  var PATTERN = [["solid","Solid, no stripes"],["mackerel","Mackerel tabby (thin stripes)"],["classic","Classic tabby (swirls)"],["ticked","Ticked tabby (flecked)"]];
+  var WHITE = [["none","No white"],["low","Mitted (white paws and chin)"],["medium","Bicolor (white patches)"],["high","Harlequin (mostly white)"],["van","Van (color on ears and tail)"],["all","Solid white"]];
+  var SILVER = [["none","None"],["heavy","Smoke or silver (heavy color)"],["medium","Shaded (medium color)"],["light","Chinchilla (barely tipped)"]];
+  var CTYPE = [["full","Full color"],["sepia","Sepia (Burmese)"],["mink","Mink (Tonkinese)"],["colorpoint","Colorpoint (Siamese)"],["albino","Albino"]];
+  var FUR = [["short","Short"],["long","Long"]];
+  var EYES = [["gold","Gold"],["green","Green"],["copper","Copper"],["hazel","Hazel"],["blue","Blue"],["odd","Odd (blue and gold)"]];
+  var EYE_ALL = EYES.concat([["pink","Pale pink"]]);
+
+  function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+  function whiteOf(c){ return c.white ? "all" : c.spotted ? c.spottingGrade : "none"; }
+  function eyesOf(c){ return c.cLocus==="albino" ? "pink" : (c.cLocus==="colorpoint" || c.cLocus==="mink") ? "blue" : c.eyeColor; }
+
+  function coatWords(c){
+    var name = colorInfo(colorId(c)).name;
+    if(c.cLocus==="colorpoint"){
+      var pt = c.base==="tortie" ? name : POINTS[name];
+      return pt + (c.tabby ? " lynx point" : " point");
+    }
+    if(c.cLocus==="sepia" || c.cLocus==="mink") name = c.cLocus + " " + name;
+    else if(c.silver){
+      var t = c.tipping, word;
+      if(c.base==="orange") word = { light:"shell cameo", medium:"shaded cameo", heavy:"cameo" }[t];
+      else word = { light:"chinchilla", medium:c.tabby?"shaded silver":"shaded smoke", heavy:c.tabby?"silver":"smoke" }[t];
+      name = word + " " + name;
+    }
+    return name + (c.tabby ? " " + c.pattern + " tabby" : "");
+  }
+
+  function describe(c){
+    var noun = c.sex==="M" ? "tom" : "molly", fur = c.longhair ? "longhaired " : "shorthaired ";
+    var ec = eyesOf(c), eyes = ec==="odd" ? "one blue eye and one gold eye" : (ec==="pink" ? "pale pink" : ec) + " eyes";
+    if(c.white) return "a " + fur + "solid white " + noun + " with " + eyes + ", hiding " + (c.cLocus==="albino" ? "an albino" : /^[aeiou]/.test(coatWords(c)) ? "an " + coatWords(c) : "a " + coatWords(c)) + " coat underneath";
+    if(c.cLocus==="albino") return "a " + fur + "albino " + noun + " with " + eyes;
+    var w = !c.spotted ? "" : { low:"white paws, a white chin, and ", medium:"white patches and ", high:"a mostly white coat, a few colored patches, and ", van:"white everywhere but the ears and tail, and " }[c.spottingGrade];
+    if(w && c.base==="tortie" && c.spottingGrade==="medium") w = "white calico patches and ";
+    return "a " + fur + coatWords(c) + " " + noun + " with " + w + eyes;
+  }
+
+  function swatch(c){
+    if(c.white) return "#fffdf8";
+    if(c.cLocus==="albino") return "#fdeee6";
+    return paint(colorInfo(colorId(c)));
+  }
+  function paint(i){ return i.hex2 ? "linear-gradient(225deg, "+i.hex2+" 0 27%, "+i.hex+" 27.5%)" : i.hex; }
+  function lum(hex){
+    return [1,3,5].map(function(k){ var v = parseInt(hex.substr(k,2),16)/255; return v<=0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4); })
+      .reduce(function(s,v,i){ return s + v*[0.2126,0.7152,0.0722][i]; },0);
+  }
+  function textOn(hex){ var l = lum(hex); return 1.05/(l+0.05) > (l+0.05)/0.063 ? "#ffffff" : "#2a1610"; }
+
+  /* ---------------- cats ---------------- */
+
+  function newCat(sex, more){
+    return Object.assign({ sex:sex, base:"black", brown:"black", dilute:false, tabby:false, pattern:"mackerel", spotted:false,
+      spottingGrade:"medium", white:false, longhair:false, cLocus:"full", silver:false, tipping:"medium", eyeColor:"gold" }, more||{});
+  }
   var ROLES = [
-    { key:"paternalGrandpa", label:"Paternal Grandsire", sex:"M", side:"sire", group:"gp" },
-    { key:"paternalGrandma", label:"Paternal Grand-dam", sex:"F", side:"sire", group:"gp" },
-    { key:"sire",            label:"Sire", sex:"M", side:"sire", group:"parent" },
-    { key:"maternalGrandpa", label:"Maternal Grandsire", sex:"M", side:"dam", group:"gp" },
-    { key:"maternalGrandma", label:"Maternal Grand-dam", sex:"F", side:"dam", group:"gp" },
-    { key:"dam",             label:"Dam", sex:"F", side:"dam", group:"parent" }
+    { key:"sire", label:"Sire", says:"The sire is " },
+    { key:"dam",  label:"Dam",  says:"The dam is " },
+    { key:"sireM", label:"Sire's father", says:"The sire's father is ", gp:"sire" },
+    { key:"sireF", label:"Sire's mother", says:"The sire's mother is ", gp:"sire" },
+    { key:"damM", label:"Dam's father", says:"The dam's father is ", gp:"dam" },
+    { key:"damF", label:"Dam's mother", says:"The dam's mother is ", gp:"dam" }
   ];
-
-  function defaultCat(sex, overrides){
-    var c = { sex:sex, base:"black", brown:"black", dilute:false, tabby:false, pattern:"mackerel",
-      spotted:false, spottingGrade:"medium", white:false, longhair:false, cLocus:"full", silver:false,
-      tipping:"medium", eyeColor:"gold" };
-    return Object.assign(c, overrides||{});
-  }
-
   var cats = {
-    paternalGrandpa: defaultCat("M", { base:"orange", tabby:true, pattern:"mackerel" }),
-    paternalGrandma: defaultCat("F", { base:"black" }),
-    sire:             defaultCat("M", { base:"orange", tabby:true, pattern:"mackerel" }),
-    maternalGrandpa: defaultCat("M", { base:"black", brown:"chocolate", spotted:true }),
-    maternalGrandma: defaultCat("F", { base:"tortie", spotted:true, longhair:true }),
-    dam:              defaultCat("F", { base:"tortie", spotted:true })
+    sire: newCat("M", { base:"orange", tabby:true }),
+    dam:  newCat("F", { base:"tortie", spotted:true, eyeColor:"green" }),
+    sireM: newCat("M", { base:"orange", tabby:true }),
+    sireF: newCat("F"),
+    damM: newCat("M", { brown:"chocolate", spotted:true }),
+    damF: newCat("F", { base:"tortie", spotted:true, longhair:true })
   };
+  var useGP = false, hiddenMode = "maybe", litterSize = 4;
 
-  var litterSize = 4;
-  var includeGrandparents = true;
+  /* ---------------- genetics ----------------
+     Every gene is a list of [allele pair, chance] for a parent. Kitten odds and
+     rolled litters both come from these same lists, so they always agree. */
 
-  /* ---------------- helpers ---------------- */
-
-  function rand(min,max){ return min + Math.random()*(max-min); }
-  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
-  function shuffle(arr){
-    var a = arr.slice();
-    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
-    return a;
-  }
-
-  /* ---------------- illustration ---------------- */
-
-  var BLACK_FAMILY = {
-    black:     { full:"#3a332c", dilute:"#8b97a6" },
-    chocolate: { full:"#5c3823", dilute:"#a9897a" },
-    cinnamon:  { full:"#8f5a34", dilute:"#c9a67e" }
-  };
-  var ORANGE_FAMILY = { full:"#d9772f", dilute:"#f3d9ae" };
-
-  function paletteFor(cat){
-    var bf = BLACK_FAMILY[cat.brown || "black"];
-    var blackTone  = cat.dilute ? bf.dilute : bf.full;
-    var orangeTone = cat.dilute ? ORANGE_FAMILY.dilute : ORANGE_FAMILY.full;
-    if(cat.base === "tortie"){ return { base1: blackTone, base2: orangeTone, patched:true }; }
-    return { base1: (cat.base==="orange" ? orangeTone : blackTone), base2:null, patched:false };
-  }
-
-  function lighten(hex, amt){
-    var r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
-    r = Math.round(r + (255-r)*amt); g = Math.round(g + (255-g)*amt); b = Math.round(b + (255-b)*amt);
-    return "rgb("+r+","+g+","+b+")";
-  }
-
-  function toHex2(n){ n = Math.max(0,Math.min(255,Math.round(n))); var h = n.toString(16); return h.length<2?"0"+h:h; }
-  function mixColor(hexA, hexB, t){
-    var r1 = parseInt(hexA.slice(1,3),16), g1 = parseInt(hexA.slice(3,5),16), b1 = parseInt(hexA.slice(5,7),16);
-    var r2 = parseInt(hexB.slice(1,3),16), g2 = parseInt(hexB.slice(3,5),16), b2 = parseInt(hexB.slice(5,7),16);
-    return "#"+toHex2(r1+(r2-r1)*t)+toHex2(g1+(g2-g1)*t)+toHex2(b1+(b2-b1)*t);
-  }
-
-  function tickingMarkup(clipId, color){
-    var shapes = "";
-    for(var i=0;i<22;i++){
-      var cx = rand(50,150), cy = rand(38,190);
-      var rx = rand(2,4), ry = rand(2,4);
-      shapes += '<ellipse cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" rx="'+rx.toFixed(1)+'" ry="'+ry.toFixed(1)+'" fill="'+color+'" opacity="0.6"/>';
-    }
-    return '<g clip-path="url(#'+clipId+')">'+shapes+'</g>';
-  }
-
-  function stripesMarkup(cat, clipId){
-    var col = "rgba(20,14,8,0.4)";
-    if(cat.pattern === "ticked"){
-      return tickingMarkup(clipId, col);
-    }
-    if(cat.pattern === "mackerel"){
-      return '<g clip-path="url(#'+clipId+')" fill="none" stroke="'+col+'" stroke-width="6" stroke-linecap="round">'+
-        '<path d="M60,120 q6,-30 4,-55"/>'+
-        '<path d="M78,110 q6,-34 3,-60"/>'+
-        '<path d="M100,105 q2,-36 0,-62"/>'+
-        '<path d="M122,110 q-6,-34 -3,-60"/>'+
-        '<path d="M140,120 q-6,-30 -4,-55"/>'+
-        '<path d="M70,44 L82,30 L88,46 L112,46 L118,30 L130,44" stroke-width="4" stroke-linejoin="round"/>'+
-        '</g>'+
-        '<g clip-path="url(#'+clipId+')" fill="'+col+'">'+
-        '<ellipse cx="160" cy="88" rx="9" ry="4" transform="rotate(35 160 88)"/>'+
-        '<ellipse cx="152" cy="112" rx="9" ry="4" transform="rotate(35 152 112)"/>'+
-        '<ellipse cx="146" cy="136" rx="9" ry="4" transform="rotate(35 146 136)"/>'+
-        '</g>';
-    }
-    return '<g clip-path="url(#'+clipId+')" fill="'+col+'">'+
-      '<ellipse cx="78" cy="130" rx="16" ry="22" transform="rotate(-20 78 130)"/>'+
-      '<ellipse cx="122" cy="130" rx="16" ry="22" transform="rotate(20 122 130)"/>'+
-      '<ellipse cx="100" cy="150" rx="14" ry="10"/>'+
-      '<ellipse cx="150" cy="104" rx="10" ry="16" transform="rotate(30 150 104)"/>'+
-      '</g>'+
-      '<g clip-path="url(#'+clipId+')" fill="none" stroke="'+col+'" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">'+
-      '<path d="M70,44 L82,30 L88,46 L112,46 L118,30 L130,44"/>'+
-      '</g>';
-  }
-
-  function patchesMarkup(color, clipId, spots, count){
-    var chosen = shuffle(spots).slice(0, count);
-    var shapes = "";
-    chosen.forEach(function(s){
-      var rot = Math.round(rand(-20,20));
-      shapes += '<ellipse cx="'+(s[0]+rand(-5,5)).toFixed(1)+'" cy="'+(s[1]+rand(-5,5)).toFixed(1)+'" rx="'+(s[2]+rand(-2,2)).toFixed(1)+'" ry="'+(s[3]+rand(-2,2)).toFixed(1)+'" transform="rotate('+rot+' '+s[0]+' '+s[1]+')" fill="'+color+'"/>';
-    });
-    return '<g clip-path="url(#'+clipId+')">'+shapes+'</g>';
-  }
-
-  var TORTIE_SPOTS = [[70,60,20,16],[130,88,18,22],[95,140,22,18],[150,138,14,14],[58,118,14,18],[108,54,15,12],[100,170,16,10]];
-  var WHITE_SPOTS   = [[76,182,16,12],[124,182,16,12],[100,118,20,26],[92,68,12,10],[100,156,26,16]];
-
-  function fluffMarkup(clipId){
-    return '<g clip-path="url(#'+clipId+')" fill="rgba(255,255,255,0.16)">'+
-      '<ellipse cx="60" cy="60" rx="10" ry="14" transform="rotate(-30 60 60)"/>'+
-      '<ellipse cx="140" cy="60" rx="10" ry="14" transform="rotate(30 140 60)"/>'+
-      '<ellipse cx="150" cy="120" rx="10" ry="18" transform="rotate(20 150 120)"/>'+
-      '</g>';
-  }
-
-  // How pale the silver/smoke inhibitor makes the base coat, driven by the wideband/tipping
-  // locus: light tipping (chinchilla-style) leaves hairs pale almost to the tip, heavy
-  // tipping (full smoke) keeps color close to the root. Tabby patterns read paler overall
-  // than solids at the same tipping tier since the ticking itself carries the remaining color.
-  function silverLightenAmt(cat){
-    if(!cat.silver) return 0;
-    var t = cat.tipping || "medium";
-    if(cat.tabby){
-      if(t==="light") return 0.72;
-      if(t==="heavy") return 0.32;
-      return 0.5;
-    }
-    if(t==="light") return 0.55;
-    if(t==="heavy") return 0.15;
-    return 0.32;
-  }
-
-  function catSVG(id, cat){
-    var pal = paletteFor(cat);
-    var clipId = "clip-"+id;
-    var stroke = "#140d08";
-
-    var mode = "normal";
-    if(cat.white) mode = "white";
-    else if(cat.cLocus === "albino") mode = "albino";
-    else if(cat.cLocus === "colorpoint") mode = "point";
-    else if(cat.cLocus === "mink") mode = "mink";
-    else if(cat.cLocus === "sepia") mode = "sepia";
-
-    var shapes = [
-      { tag:"ellipse", attrs:'cx="100" cy="145" rx="58" ry="48"', part:"body" },
-      { tag:"path",    attrs:'d="M148,160 C186,158 191,98 165,74 C150,59 131,72 140,90 C148,105 150,126 138,149 Z"', part:"tail" },
-      { tag:"circle",  attrs:'cx="100" cy="78" r="40"', part:"head" },
-      { tag:"polygon", attrs:'points="64,58 76,17 95,60"', part:"ear" },
-      { tag:"polygon", attrs:'points="105,60 124,17 136,58"', part:"ear" },
-      { tag:"ellipse", attrs:'cx="76" cy="182" rx="15" ry="11"', part:"paw" },
-      { tag:"ellipse", attrs:'cx="124" cy="182" rx="15" ry="11"', part:"paw" }
-    ];
-
-    var clipDefs = '<clipPath id="'+clipId+'">'+ shapes.map(function(s){ return '<'+s.tag+' '+s.attrs+'/>'; }).join("") +'</clipPath>';
-
-    var normalTone = pal.base1;
-    if(mode === "sepia"){ normalTone = mixColor(normalTone, "#6b3f22", 0.3); }
-    if(cat.silver && (mode === "normal" || mode === "sepia")){ normalTone = lighten(normalTone, silverLightenAmt(cat)); }
-
-    var spotWhiteFill = "#fbfaf5";
-    var effGrade = (cat.spotted && (mode === "normal" || mode === "sepia")) ? (cat.spottingGrade || "medium") : null;
-
-    shapes.forEach(function(s){
-      if(mode === "white"){ s.fill = "#fbfaf5"; }
-      else if(mode === "albino"){ s.fill = "#fdf7ee"; }
-      else if(mode === "point"){ s.fill = (s.part==="body"||s.part==="head") ? lighten(pal.base1,0.6) : pal.base1; }
-      else if(mode === "mink"){ s.fill = (s.part==="body"||s.part==="head") ? lighten(pal.base1,0.32) : pal.base1; }
-      else {
-        s.fill = normalTone;
-        if(effGrade === "low" && s.part === "paw"){ s.fill = spotWhiteFill; }
-        else if((effGrade === "high" || effGrade === "van") && (s.part==="body" || s.part==="head" || s.part==="paw")){ s.fill = spotWhiteFill; }
-      }
-    });
-
-    var filled = shapes.map(function(s){
-      return '<'+s.tag+' '+s.attrs+' fill="'+s.fill+'" stroke="'+stroke+'" stroke-width="2.5"/>';
-    }).join("");
-
-    var innerEarL = '<polygon points="70,53 77,32 87,55" fill="#c97a63" opacity=".85"/>';
-    var innerEarR = '<polygon points="113,55 123,32 130,53" fill="#c97a63" opacity=".85"/>';
-
-    var overlays = "";
-    if(mode === "normal" || mode === "sepia"){
-      if(pal.patched){
-        var patchColor2 = pal.base2;
-        if(mode === "sepia"){ patchColor2 = mixColor(patchColor2, "#6b3f22", 0.3); }
-        if(cat.silver){ patchColor2 = lighten(patchColor2, silverLightenAmt(cat)*0.8); }
-        overlays += patchesMarkup(patchColor2, clipId, TORTIE_SPOTS, 4 + Math.floor(Math.random()*2));
-      }
-      if(cat.tabby){
-        overlays += stripesMarkup(cat, clipId);
-      }
-      if(cat.spotted){
-        if(effGrade === "high"){
-          // White base showing through, with a couple of small colored patches left over.
-          overlays += patchesMarkup(normalTone, clipId, WHITE_SPOTS, 2);
-        } else if(effGrade === "medium"){
-          overlays += patchesMarkup("#fbfaf5", clipId, WHITE_SPOTS, 2 + Math.floor(Math.random()*3));
-        }
-        // low: white paws only (handled via fill above, no overlay needed)
-        // van: white base with colored ears/tail only (handled via fill above, no overlay needed)
-      }
-    }
-    if(mode === "point" || mode === "mink"){
-      overlays += '<ellipse cx="100" cy="87" rx="28" ry="25" fill="'+pal.base1+'" clip-path="url(#'+clipId+')"/>';
-      if(cat.tabby){
-        // Lynx point/mink: faint ghost striping on the pale body, bolder on the points themselves.
-        overlays += stripesMarkup(cat, clipId);
-      }
-    }
-    if(cat.longhair){
-      overlays += fluffMarkup(clipId);
-    }
-
-    var eyeColorL = "#c98a2b", eyeColorR = "#c98a2b";
-    if(mode === "albino"){ eyeColorL = eyeColorR = "#e39a9a"; }
-    else if(mode === "point" || mode === "mink"){ eyeColorL = eyeColorR = "#7ec8e3"; }
-    else {
-      var ec = cat.eyeColor || "gold";
-      if(ec === "odd"){ eyeColorL = EYE_COLORS.blue; eyeColorR = EYE_COLORS.gold; }
-      else { eyeColorL = eyeColorR = EYE_COLORS[ec] || EYE_COLORS.gold; }
-    }
-
-    var face =
-      '<ellipse cx="84" cy="79" rx="7" ry="10" transform="rotate(-12 84 79)" fill="#fdf3e8" stroke="'+stroke+'" stroke-width="1.5"/>'+
-      '<ellipse cx="116" cy="79" rx="7" ry="10" transform="rotate(12 116 79)" fill="#fdf3e8" stroke="'+stroke+'" stroke-width="1.5"/>'+
-      '<circle cx="85" cy="80" r="3.4" fill="'+eyeColorL+'"/>'+
-      '<circle cx="115" cy="80" r="3.4" fill="'+eyeColorR+'"/>'+
-      '<polygon points="94,90 106,90 100,98" fill="#c97a63" stroke="'+stroke+'" stroke-width="1"/>'+
-      '<path d="M100,98 Q92,105 83,99" fill="none" stroke="'+stroke+'" stroke-width="2" stroke-linecap="round"/>'+
-      '<path d="M100,98 Q108,105 117,99" fill="none" stroke="'+stroke+'" stroke-width="2" stroke-linecap="round"/>'+
-      '<g stroke="'+stroke+'" stroke-width="1.4" opacity=".7">'+
-        '<path d="M62,86 L34,80"/><path d="M62,92 L33,92"/><path d="M62,98 L34,104"/>'+
-        '<path d="M138,86 L166,80"/><path d="M138,92 L167,92"/><path d="M138,98 L166,104"/>'+
-      '</g>';
-
-    return '<svg viewBox="0 0 200 200" role="img" aria-label="Illustrated cat">'+
-      '<defs>'+clipDefs+'</defs>'+
-      filled + overlays + innerEarL + innerEarR + face +
-      '</svg>';
-  }
-
-  /* ---------------- descriptive text ---------------- */
-
-  function blackFamilyName(brown, dilute){
-    if(brown==="chocolate") return dilute ? "lilac" : "chocolate";
-    if(brown==="cinnamon") return dilute ? "fawn" : "cinnamon";
-    return dilute ? "blue" : "black";
-  }
-
-  function silverPrefix(cat){
-    if(!cat.silver) return "";
-    var t = cat.tipping || "medium";
-    if(cat.base==="orange"){
-      if(cat.tabby) return (t==="light" ? "shell cameo " : t==="heavy" ? "cameo " : "shaded cameo ");
-      return (t==="light" ? "shell cameo " : t==="heavy" ? "cameo " : "shaded cameo ");
-    }
-    if(cat.tabby) return (t==="light" ? "chinchilla " : t==="heavy" ? "silver " : "shaded silver ");
-    return (t==="light" ? "chinchilla " : t==="heavy" ? "smoke " : "shaded smoke ");
-  }
-
-  function baseColorName(cat){
-    if(cat.base==="orange") return cat.dilute ? "cream" : "orange";
-    var bn = blackFamilyName(cat.brown, cat.dilute);
-    if(cat.base==="tortie"){
-      return (bn==="black") ? "tortoiseshell" : (bn==="blue") ? "blue-cream (dilute tortoiseshell)" : bn + " tortoiseshell";
-    }
-    return bn;
-  }
-
-  function colorName(cat){
-    var name = baseColorName(cat);
-    if(cat.cLocus==="sepia") return "sepia " + name;
-    if(cat.cLocus==="mink") return "mink " + name;
-    return silverPrefix(cat) + name;
-  }
-
-  var POINT_NAMES = {
-    black:"seal point", blue:"blue point", chocolate:"chocolate point", lilac:"lilac point",
-    cinnamon:"cinnamon point", fawn:"fawn point", orange:"flame point", cream:"cream point"
-  };
-
-  function pointedColorName(cat){
-    if(cat.base!=="tortie"){
-      var bn = cat.base==="orange" ? (cat.dilute?"cream":"orange") : blackFamilyName(cat.brown, cat.dilute);
-      return POINT_NAMES[bn] || (bn+" point");
-    }
-    var name = baseColorName(cat);
-    return name.indexOf("(") >= 0 ? name.replace(" (", " point (") : name + " point";
-  }
-
-  var EYE_COLORS = { green:"#3f7d4a", gold:"#c98a2b", copper:"#a15a2a", hazel:"#8a8a3f", blue:"#5a9bd4" };
-  var EYE_LABELS = { green:"green", gold:"gold", copper:"copper", hazel:"hazel", blue:"blue" };
-
-  // Eye color isn't a single clean Mendelian gene like the others here, but real cats do
-  // skew strongly toward blue/odd-eyed when they're white or heavily white-spotted,
-  // so the random pick is weighted to reflect that instead of being uniform.
-  function chooseEyeColor(kitten){
-    var weights;
-    if(kitten.white){
-      weights = [["green",4],["gold",18],["copper",8],["hazel",4],["blue",42],["odd",24]];
-    } else if(kitten.spotted){
-      weights = [["green",22],["gold",26],["copper",14],["hazel",10],["blue",16],["odd",12]];
-    } else {
-      weights = [["green",30],["gold",32],["copper",20],["hazel",14],["blue",3],["odd",1]];
-    }
-    var total = 0;
-    weights.forEach(function(w){ total += w[1]; });
-    var r = Math.random()*total;
-    for(var i=0;i<weights.length;i++){
-      r -= weights[i][1];
-      if(r<=0) return weights[i][0];
-    }
-    return weights[weights.length-1][0];
-  }
-
-  function eyeLabel(cat){
-    if(cat.cLocus==="albino") return "pale pink-toned eyes";
-    if(cat.cLocus==="colorpoint" || cat.cLocus==="mink") return "blue eyes";
-    var ec = cat.eyeColor || "gold";
-    if(ec==="odd") return "odd eyes (blue & gold)";
-    return (EYE_LABELS[ec]||"gold") + " eyes";
-  }
-
-  var SPOT_GRADE_LABELS = {
-    low: "mitted (a touch of white on paws/chin)",
-    medium: "with white (bicolor)",
-    high: "harlequin (mostly white with a few colored patches)",
-    van: "van (white but for the ears and tail)"
-  };
-  function spottingLabel(cat){
-    var g = cat.spottingGrade || "medium";
-    var lbl = SPOT_GRADE_LABELS[g] || SPOT_GRADE_LABELS.medium;
-    if(cat.base==="tortie" && g==="medium") return "with white (calico)";
-    if(cat.base==="tortie" && g==="high") return "harlequin calico (mostly white with a few tortie patches)";
-    if(cat.base==="tortie" && g==="van") return "calico van (white but for tortie ears and tail)";
-    return lbl;
-  }
-
-  function patternLabel(p){
-    if(p==="ticked") return "ticked tabby";
-    if(p==="mackerel") return "mackerel tabby";
-    return "classic tabby";
-  }
-
-  function describe(cat, sexWord){
-    if(cat.white){
-      var hidden = (cat.cLocus==="colorpoint") ? pointedColorName(cat) : (cat.cLocus==="albino" ? "albino" : colorName(cat));
-      return sexWord+" · solid white (masks a " + hidden + " coat underneath)";
-    }
-    if(cat.cLocus==="albino"){
-      return sexWord+" · albino (pigment-free)";
-    }
-    var bits = [ (cat.cLocus==="colorpoint") ? pointedColorName(cat) : colorName(cat) ];
-    if(cat.tabby) bits.push(cat.cLocus==="colorpoint" ? "lynx-pointed" : patternLabel(cat.pattern));
-    if(cat.spotted) bits.push(spottingLabel(cat));
-    if(cat.longhair) bits.push("longhair");
-    return sexWord+" · " + bits.join(", ");
-  }
-
-  /* ---------------- genetics ---------------- */
-
-  function geneDominantSelf(cat, gene){
-    switch(gene){
-      case "D": return !cat.dilute;
-      case "A": return !!cat.tabby;
-      case "S": return !!cat.spotted;
-      case "W": return !!cat.white;
-      case "L": return !cat.longhair;
-      case "I": return !!cat.silver;
-    }
-  }
   var SYMS = { D:["D","d"], A:["A","a"], S:["S","s"], W:["W","w"], L:["L","l"], I:["I","i"] };
   var GENE_LIST = ["D","A","S","W","L","I"];
+  var SHOWS = {
+    D:function(c){ return !c.dilute; }, A:function(c){ return c.tabby; }, S:function(c){ return c.spotted; },
+    W:function(c){ return c.white; }, L:function(c){ return !c.longhair; }, I:function(c){ return c.silver; }
+  };
+  // Genes with ranked versions, strongest first. "usual" is used for a gene we can't see
+  // when hidden genes are switched off.
+  var RANKED = {
+    Brown:  { levels:["B","b","b0"], names:["black","chocolate","cinnamon"], prop:"brown", seen:function(c){ return c.base!=="orange"; }, usual:"B" },
+    Tabby:  { levels:["Ta","Mc","mc"], names:["ticked","mackerel","classic"], prop:"pattern", seen:function(c){ return c.tabby; }, usual:"Mc" },
+    Grade:  { levels:["Sv","Sh","Sm","Sl"], names:["van","high","medium","low"], prop:"spottingGrade", seen:function(c){ return c.spotted; }, usual:"Sm" },
+    Tipping:{ levels:["Wb","Wm","wb"], names:["light","medium","heavy"], prop:"tipping", seen:function(c){ return c.silver; }, usual:"Wm" }
+  };
+  var C_LEVELS = ["C","cb","cs","c"];
 
-  function resolveAlleles(gene, self, gpA, gpB, useGP){
-    var selfDom = geneDominantSelf(self, gene);
-    if(!selfDom) return ["rec","rec"];
-    var gpForces = useGP && ((!geneDominantSelf(gpA,gene)) || (!geneDominantSelf(gpB,gene)));
-    return [ "dom", gpForces ? "rec" : (Math.random()<0.5?"dom":"rec") ];
+  function evenly(list, make){ return list.map(function(x){ return [make(x), 1/list.length]; }); }
+  function unknownPair(levels, usual){
+    if(hiddenMode==="none") return [[[usual,usual],1]];
+    var out = [];
+    levels.forEach(function(a){ levels.forEach(function(b){ out.push([[a,b], 1/(levels.length*levels.length)]); }); });
+    return out;
   }
-
-  // Brown locus (B > b > b0), only visible in black-family fur since orange pigment masks it.
-  function brownVisible(cat){ return cat.base !== "orange"; }
-  function resolveBrown(self, gpA, gpB, useGP){
-    if(!brownVisible(self)){
-      var pool = ["B","b","b0"];
-      return [ pick(pool), pick(pool) ];
-    }
-    var t = self.brown || "black";
-    if(t === "cinnamon") return ["b0","b0"];
-    if(t === "chocolate"){
-      var forcesCinnamon = useGP && ((brownVisible(gpA) && gpA.brown==="cinnamon") || (brownVisible(gpB) && gpB.brown==="cinnamon"));
-      return [ "b", forcesCinnamon ? "b0" : pick(["b","b0"]) ];
-    }
-    var forced = [];
-    if(useGP && brownVisible(gpA)){
-      if(gpA.brown==="chocolate") forced.push("b");
-      if(gpA.brown==="cinnamon") forced.push("b0");
-    }
-    if(useGP && brownVisible(gpB)){
-      if(gpB.brown==="chocolate") forced.push("b");
-      if(gpB.brown==="cinnamon") forced.push("b0");
-    }
-    return [ "B", forced.length ? pick(forced) : pick(["B","b","b0"]) ];
-  }
-  function brownPhenotype(alleles){
-    if(alleles.indexOf("B")>=0) return "black";
-    if(alleles.indexOf("b")>=0) return "chocolate";
-    return "cinnamon";
+  // First allele is known; the second is proven by a grandparent, unknown, or assumed the same.
+  function withSecond(first, forced, pool){
+    if(forced.length) return evenly(forced, function(x){ return [first,x]; });
+    if(hiddenMode==="none") return [[[first,first],1]];
+    return evenly(pool, function(x){ return [first,x]; });
   }
 
-  // Tabby pattern locus (Ta > Mc > mc), only visible when the cat is agouti/tabby.
-  function tabbyVisible(cat){ return !!cat.tabby; }
-  function resolveTabbyPattern(self, gpA, gpB, useGP){
-    if(!tabbyVisible(self)){
-      var pool = ["Ta","Mc","mc"];
-      return [ pick(pool), pick(pool) ];
+  function parentGenes(key){
+    var self = cats[key], out = {};
+    if(self.genes){
+      Object.keys(self.genes).forEach(function(g){ out[g] = [[self.genes[g],1]]; });
+      return out;
     }
-    var t = self.pattern || "mackerel";
-    if(t === "classic") return ["mc","mc"];
-    if(t === "mackerel"){
-      var forcesClassic = useGP && ((tabbyVisible(gpA) && gpA.pattern==="classic") || (tabbyVisible(gpB) && gpB.pattern==="classic"));
-      return [ "Mc", forcesClassic ? "mc" : pick(["Mc","mc"]) ];
-    }
-    var forced = [];
-    if(useGP && tabbyVisible(gpA)){
-      if(gpA.pattern==="mackerel") forced.push("Mc");
-      if(gpA.pattern==="classic") forced.push("mc");
-    }
-    if(useGP && tabbyVisible(gpB)){
-      if(gpB.pattern==="mackerel") forced.push("Mc");
-      if(gpB.pattern==="classic") forced.push("mc");
-    }
-    return [ "Ta", forced.length ? pick(forced) : pick(["Ta","Mc","mc"]) ];
-  }
-  function tabbyPatternPhenotype(alleles){
-    if(alleles.indexOf("Ta")>=0) return "ticked";
-    if(alleles.indexOf("Mc")>=0) return "mackerel";
-    return "classic";
-  }
-
-  // White spotting grade (Sv > Sh > Sm > Sl): how much white a spotted (S_) cat shows,
-  // from mitted through bicolor and harlequin up to van. Real spotting extent is
-  // polygenic, not a single clean gene, but this ordered-dominance model gives the same
-  // "more-white parents tend toward more-white kittens" feel the others in this tool have.
-  // Only meaningful when the cat is actually spotted (S_); irrelevant/hidden otherwise.
-  var GRADE_LEVELS = ["Sv","Sh","Sm","Sl"];
-  var GRADE_SYM = { van:"Sv", high:"Sh", medium:"Sm", low:"Sl" };
-  var GRADE_NAME = { Sv:"van", Sh:"high", Sm:"medium", Sl:"low" };
-  function spottingGradeVisible(cat){ return !!cat.spotted; }
-  function resolveSpottingGrade(self, gpA, gpB, useGP){
-    if(!spottingGradeVisible(self)){
-      return [ pick(GRADE_LEVELS), pick(GRADE_LEVELS) ];
-    }
-    var t = GRADE_SYM[self.spottingGrade || "medium"];
-    var idx = GRADE_LEVELS.indexOf(t);
-    if(idx === GRADE_LEVELS.length-1) return [t,t];
-    var forced = [];
-    [gpA, gpB].forEach(function(gp){
-      if(!useGP || !spottingGradeVisible(gp)) return;
-      var gpT = GRADE_SYM[gp.spottingGrade || "medium"];
-      var gpIdx = GRADE_LEVELS.indexOf(gpT);
-      if(gpIdx > idx) forced.push(gpT);
-    });
-    var pool = GRADE_LEVELS.slice(idx);
-    return [ t, forced.length ? pick(forced) : pick(pool) ];
-  }
-  function spottingGradePhenotype(alleles){
-    for(var i=0;i<GRADE_LEVELS.length;i++){ if(alleles.indexOf(GRADE_LEVELS[i])>=0) return GRADE_NAME[GRADE_LEVELS[i]]; }
-    return "low";
-  }
-
-  // Wideband/tipping (Wb > Wm > wb): how much of each hair is pale vs. pigmented on a
-  // silver/smoke (I_) cat - chinchilla (barely tipped, palest) through shaded to a full
-  // heavy smoke/silver tabby (tipped almost to the root). Only meaningful when silver.
-  var TIP_LEVELS = ["Wb","Wm","wb"];
-  var TIP_SYM = { light:"Wb", medium:"Wm", heavy:"wb" };
-  var TIP_NAME = { Wb:"light", Wm:"medium", wb:"heavy" };
-  function tippingVisible(cat){ return !!cat.silver; }
-  function resolveTipping(self, gpA, gpB, useGP){
-    if(!tippingVisible(self)){
-      return [ pick(TIP_LEVELS), pick(TIP_LEVELS) ];
-    }
-    var t = TIP_SYM[self.tipping || "medium"];
-    var idx = TIP_LEVELS.indexOf(t);
-    if(idx === TIP_LEVELS.length-1) return [t,t];
-    var forced = [];
-    [gpA, gpB].forEach(function(gp){
-      if(!useGP || !tippingVisible(gp)) return;
-      var gpT = TIP_SYM[gp.tipping || "medium"];
-      var gpIdx = TIP_LEVELS.indexOf(gpT);
-      if(gpIdx > idx) forced.push(gpT);
-    });
-    var pool = TIP_LEVELS.slice(idx);
-    return [ t, forced.length ? pick(forced) : pick(pool) ];
-  }
-  function tippingPhenotype(alleles){
-    for(var i=0;i<TIP_LEVELS.length;i++){ if(alleles.indexOf(TIP_LEVELS[i])>=0) return TIP_NAME[TIP_LEVELS[i]]; }
-    return "heavy";
-  }
-
-  // C-locus (albino series): C (full) > cb (sepia) > cs (colorpoint) > c (albino).
-  // cb + cs together = mink, a distinct intermediate phenotype (Tonkinese).
-  // Masked by dominant white (W), same as Brown is masked by orange.
-  function cLocusVisible(cat){ return !cat.white; }
-  function resolveCLocus(self, gpA, gpB, useGP){
-    if(!cLocusVisible(self)){
-      var pool = ["C","cb","cs","c"];
-      return [ pick(pool), pick(pool) ];
-    }
-    var t = self.cLocus || "full";
-    if(t === "albino") return ["c","c"];
-    if(t === "mink") return ["cb","cs"];
-    if(t === "colorpoint"){
-      var forcesAlbinoCP = useGP && ((cLocusVisible(gpA) && gpA.cLocus==="albino") || (cLocusVisible(gpB) && gpB.cLocus==="albino"));
-      return [ "cs", forcesAlbinoCP ? "c" : pick(["cs","c"]) ];
-    }
-    if(t === "sepia"){
-      var forcesAlbinoS = useGP && ((cLocusVisible(gpA) && gpA.cLocus==="albino") || (cLocusVisible(gpB) && gpB.cLocus==="albino"));
-      return [ "cb", forcesAlbinoS ? "c" : pick(["cb","c"]) ];
-    }
-    // full color (C_)
-    var forced = [];
-    [gpA, gpB].forEach(function(gp){
-      if(!useGP || !cLocusVisible(gp)) return;
-      if(gp.cLocus==="sepia") forced.push("cb");
-      if(gp.cLocus==="mink") forced.push(pick(["cb","cs"]));
-      if(gp.cLocus==="colorpoint") forced.push("cs");
-      if(gp.cLocus==="albino") forced.push("c");
-    });
-    return [ "C", forced.length ? pick(forced) : pick(["C","cb","cs","c"]) ];
-  }
-  function cLocusPhenotype(alleles){
-    if(alleles.indexOf("C")>=0) return "full";
-    var hasCb = alleles.indexOf("cb")>=0, hasCs = alleles.indexOf("cs")>=0;
-    if(hasCb && hasCs) return "mink";
-    if(hasCb) return "sepia";
-    if(hasCs) return "colorpoint";
-    return "albino";
-  }
-
-  function resolveParent(self, gpA, gpB, useGP){
-    if(self.genotypeOverride){
-      var clone = {};
-      Object.keys(self.genotypeOverride).forEach(function(k){ clone[k] = self.genotypeOverride[k].slice(); });
-      return clone;
-    }
-    var geno = {};
+    var gps = useGP ? [cats[key+"M"], cats[key+"F"]] : [];
     GENE_LIST.forEach(function(g){
-      geno[g] = resolveAlleles(g, self, gpA, gpB, useGP);
+      if(!SHOWS[g](self)){ out[g] = [[["rec","rec"],1]]; return; }
+      out[g] = withSecond("dom", gps.some(function(p){ return !SHOWS[g](p); }) ? ["rec"] : [], ["dom","rec"]);
     });
-    geno.Brown = resolveBrown(self, gpA, gpB, useGP);
-    geno.Tabby = resolveTabbyPattern(self, gpA, gpB, useGP);
-    geno.C = resolveCLocus(self, gpA, gpB, useGP);
-    geno.Grade = resolveSpottingGrade(self, gpA, gpB, useGP);
-    geno.Tipping = resolveTipping(self, gpA, gpB, useGP);
-    if(self.sex === "M"){
-      geno.O = [ self.base === "orange" ? "O" : "o" ];
-    } else {
-      if(self.base === "orange") geno.O = ["O","O"];
-      else if(self.base === "black") geno.O = ["o","o"];
-      else geno.O = ["O","o"];
-    }
-    return geno;
+    Object.keys(RANKED).forEach(function(g){
+      var r = RANKED[g];
+      if(!r.seen(self)){ out[g] = unknownPair(r.levels, r.usual); return; }
+      var at = r.names.indexOf(self[r.prop]), forced = [];
+      gps.forEach(function(p){ var i = r.names.indexOf(p[r.prop]); if(r.seen(p) && i>at) forced.push(r.levels[i]); });
+      out[g] = withSecond(r.levels[at], forced, r.levels.slice(at));
+    });
+    out.C = cGenes(self, gps.filter(function(p){ return !p.white; }));
+    out.O = self.sex==="M" ? [[[self.base==="orange"?"O":"o"],1]] : [[self.base==="orange"?["O","O"]:self.base==="black"?["o","o"]:["O","o"],1]];
+    return out;
+  }
+  function cGenes(self, gps){
+    if(self.white) return unknownPair(C_LEVELS, "C");
+    var t = self.cLocus, albinoGP = gps.some(function(p){ return p.cLocus==="albino"; }) ? ["c"] : [];
+    if(t==="albino") return [[["c","c"],1]];
+    if(t==="mink") return [[["cb","cs"],1]];
+    if(t==="colorpoint") return withSecond("cs", albinoGP, ["cs","c"]);
+    if(t==="sepia") return withSecond("cb", albinoGP, ["cb","c"]);
+    var forced = [];   // two entries each so a mink grandparent can split evenly
+    gps.forEach(function(p){
+      if(p.cLocus==="sepia") forced.push("cb","cb");
+      if(p.cLocus==="mink") forced.push("cb","cs");
+      if(p.cLocus==="colorpoint") forced.push("cs","cs");
+      if(p.cLocus==="albino") forced.push("c","c");
+    });
+    return withSecond("C", forced, C_LEVELS);
   }
 
-  /* ---------------- genotype string parsing (paste-in) ---------------- */
+  function add(o, k, p){ if(p>0) o[k] = (o[k]||0) + p; return o; }
+  function passes(pairs){
+    var o = {};
+    pairs.forEach(function(e){ e[0].forEach(function(a){ add(o, a, e[1]/e[0].length); }); });
+    return o;
+  }
+  function cross(a, b, look){
+    var x = passes(a), y = passes(b), o = {};
+    Object.keys(x).forEach(function(i){ Object.keys(y).forEach(function(j){ add(o, look([i,j]), x[i]*y[j]); }); });
+    return o;
+  }
+  function ranked(g){ return function(p){ var r = RANKED[g]; return r.names[Math.min(r.levels.indexOf(p[0]), r.levels.indexOf(p[1]))]; }; }
+  function cLook(p){
+    if(p.indexOf("C")>=0) return "full";
+    var cb = p.indexOf("cb")>=0, cs = p.indexOf("cs")>=0;
+    return cb && cs ? "mink" : cb ? "sepia" : cs ? "colorpoint" : "albino";
+  }
+  function dom(p){ return p.indexOf("dom")>=0 ? "yes" : "no"; }
+
+  var EYE_ODDS = {
+    white:  { green:4, gold:18, copper:8, hazel:4, blue:42, odd:24 },
+    spotted:{ green:22, gold:26, copper:14, hazel:10, blue:16, odd:12 },
+    plain:  { green:30, gold:32, copper:20, hazel:14, blue:3, odd:1 }
+  };
+
+  function chances(S, D){
+    var r = {};
+    function yes(g){ return cross(S[g], D[g], dom).yes || 0; }
+    var w = yes("W"), sp = yes("S"), tab = yes("A"), sil = yes("I"), dil = 1-yes("D");
+    var c = cross(S.C, D.C, cLook), alb = c.albino||0, brown = cross(S.Brown, D.Brown, ranked("Brown"));
+    r.w = w; r.alb = alb;
+
+    var d = passes(D.O), dO = d.O||0, sO = (passes(S.O).O||0);
+    var base = { M:{ orange:dO, black:1-dO }, F:{ orange:sO*dO, black:(1-sO)*(1-dO), tortie:sO*(1-dO)+(1-sO)*dO } };
+    r.color = { M:{}, F:{}, all:{} };
+    ["M","F"].forEach(function(sex){
+      var o = r.color[sex], seen = (1-w)*(1-alb);
+      Object.keys(base[sex]).forEach(function(b){
+        [["d",dil],["f",1-dil]].forEach(function(k){
+          if(b==="orange") add(o, "orange||"+k[0], base[sex][b]*k[1]*seen);
+          else Object.keys(brown).forEach(function(n){ add(o, b+"|"+n+"|"+k[0], base[sex][b]*k[1]*brown[n]*seen); });
+        });
+      });
+      add(o, "white", w); add(o, "albino", (1-w)*alb);
+      Object.keys(o).forEach(function(k){ add(r.color.all, k, o[k]/2); });
+    });
+
+    function tiers(g, on, none){ var t = cross(S[g], D[g], ranked(g)), o = add({}, none, 1-on); Object.keys(t).forEach(function(k){ add(o, k, on*t[k]); }); return o; }
+    r.pattern = tiers("Tabby", tab, "solid");
+    r.silver = tiers("Tipping", sil, "none");
+    var marks = tiers("Grade", sp, "none");
+    r.white = add({}, "all", w); Object.keys(marks).forEach(function(k){ add(r.white, k, (1-w)*marks[k]); });
+    r.ctype = c;
+    r.fur = add(add({}, "short", yes("L")), "long", 1-yes("L"));
+    var blue = (c.colorpoint||0)+(c.mink||0), free = 1-alb-blue;
+    r.eyes = add(add({}, "pink", alb), "blue", blue);
+    [["white",w],["spotted",(1-w)*sp],["plain",(1-w)*(1-sp)]].forEach(function(k){
+      Object.keys(EYE_ODDS[k[0]]).forEach(function(e){ add(r.eyes, e, free*k[1]*EYE_ODDS[k[0]][e]/100); });
+    });
+    return r;
+  }
+
+  /* ---------------- genotype text ---------------- */
 
   function parseAllelePair(token, domSym, recSym){
     var alleles = [], i = 0;
@@ -1057,15 +509,15 @@
     var p = {};
     p.dilute = geno.D.indexOf("dom")===-1;
     p.tabby = geno.A.indexOf("dom")>=0;
-    p.pattern = tabbyPatternPhenotype(geno.Tabby);
+    p.pattern = ranked("Tabby")(geno.Tabby);
     p.spotted = geno.S.indexOf("dom")>=0;
-    p.spottingGrade = spottingGradePhenotype(geno.Grade);
+    p.spottingGrade = ranked("Grade")(geno.Grade);
     p.white = geno.W.indexOf("dom")>=0;
     p.longhair = geno.L.indexOf("dom")===-1;
     p.silver = geno.I.indexOf("dom")>=0;
-    p.tipping = tippingPhenotype(geno.Tipping);
-    p.brown = brownPhenotype(geno.Brown);
-    p.cLocus = cLocusPhenotype(geno.C);
+    p.tipping = ranked("Tipping")(geno.Tipping);
+    p.brown = ranked("Brown")(geno.Brown);
+    p.cLocus = cLook(geno.C);
     if(sex === "M"){
       p.base = geno.O[0]==="O" ? "orange" : "black";
     } else {
@@ -1116,328 +568,131 @@
     return parts.join(" ");
   }
 
-  function breedKitten(sireGeno, damGeno){
-    var kitten = {};
-    var sex = Math.random()<0.5 ? "M":"F";
-    var damAllele = pick(damGeno.O);
-    var geno = {};
-    if(sex==="M"){
-      geno.O = [damAllele];
-      kitten.base = damAllele==="O" ? "orange" : "black";
-    } else {
-      var sireAllele = sireGeno.O[0];
-      geno.O = [sireAllele, damAllele];
-      var hasO2 = geno.O.filter(function(a){return a==="O";}).length;
-      if(hasO2===2) kitten.base = "orange";
-      else if(hasO2===0) kitten.base = "black";
-      else kitten.base = "tortie";
+
+  /* ---------------- rolling ---------------- */
+
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function pickOdds(list){ var r = Math.random(); for(var i=0;i<list.length;i++){ r -= list[i][1]; if(r<0) return list[i][0]; } return list[list.length-1][0]; }
+  function rollGenes(dist){ var o = {}; Object.keys(dist).forEach(function(g){ o[g] = pickOdds(dist[g]); }); return o; }
+  function breed(s, d){
+    var sex = Math.random()<0.5 ? "M" : "F", g = {};
+    Object.keys(s).forEach(function(k){ if(k!=="O") g[k] = [pick(s[k]), pick(d[k])]; });
+    g.O = sex==="M" ? [pick(d.O)] : [s.O[0], pick(d.O)];
+    var kit = phenotypeFromGenotype(g, sex);
+    kit.sex = sex; kit.genes = g;
+    var odds = EYE_ODDS[kit.white ? "white" : kit.spotted ? "spotted" : "plain"];
+    kit.eyeColor = pickOdds(Object.keys(odds).map(function(e){ return [e, odds[e]/100]; }));
+    return kit;
+  }
+  function carries(k){
+    var o = [], g = k.genes;
+    if(!k.dilute && g.D.indexOf("rec")>=0) o.push("dilute");
+    if(!k.longhair && g.L.indexOf("rec")>=0) o.push("long fur");
+    if(k.brown==="black" && g.Brown.indexOf("b")>=0) o.push("chocolate");
+    if(k.brown!=="cinnamon" && g.Brown.indexOf("b0")>=0) o.push("cinnamon");
+    if(k.cLocus==="full"){ if(g.C.indexOf("cb")>=0) o.push("sepia"); if(g.C.indexOf("cs")>=0) o.push("colorpoint"); }
+    if(k.cLocus!=="albino" && g.C.indexOf("c")>=0) o.push("albino");
+    return o;
+  }
+  function roll(){
+    var s = rollGenes(parentGenes("sire")), d = rollGenes(parentGenes("dam")), out = "";
+    for(var i=0;i<litterSize;i++){
+      var k = breed(s,d), c = carries(k);
+      out += '<div class="kit"><div class="sw" style="background:'+swatch(k)+'"></div><div><p>'+cap(describe(k))+'.</p>'+
+        (c.length ? '<div class="hint">Carries '+c.join(", ")+'</div>' : '')+'<div class="mono">'+genoString(k.genes,k.sex)+'</div></div></div>';
     }
-    GENE_LIST.forEach(function(g){
-      geno[g] = [ pick(sireGeno[g]), pick(damGeno[g]) ];
-    });
-    geno.Brown = [ pick(sireGeno.Brown), pick(damGeno.Brown) ];
-    geno.Tabby = [ pick(sireGeno.Tabby), pick(damGeno.Tabby) ];
-    geno.C = [ pick(sireGeno.C), pick(damGeno.C) ];
-    geno.Grade = [ pick(sireGeno.Grade), pick(damGeno.Grade) ];
-    geno.Tipping = [ pick(sireGeno.Tipping), pick(damGeno.Tipping) ];
-
-    kitten.sex = sex;
-    kitten.dilute = geno.D.indexOf("dom")===-1;
-    kitten.tabby = geno.A.indexOf("dom")>=0;
-    kitten.pattern = tabbyPatternPhenotype(geno.Tabby);
-    kitten.spotted = geno.S.indexOf("dom")>=0;
-    kitten.spottingGrade = spottingGradePhenotype(geno.Grade);
-    kitten.white = geno.W.indexOf("dom")>=0;
-    kitten.longhair = geno.L.indexOf("dom")===-1;
-    kitten.silver = geno.I.indexOf("dom")>=0;
-    kitten.tipping = tippingPhenotype(geno.Tipping);
-    kitten.brown = brownPhenotype(geno.Brown);
-    kitten.cLocus = cLocusPhenotype(geno.C);
-    kitten.eyeColor = chooseEyeColor(kitten);
-    kitten.geno = geno;
-    return kitten;
+    $("litter").innerHTML = out;
+    $("rolled").innerHTML = "Sire: "+genoString(s,"M")+"<br>Dam: "+genoString(d,"F");
+    $("sizeVal").textContent = litterSize + (litterSize===1 ? " kitten" : " kittens");
   }
 
-  /* ---------------- DOM: pedigree cards ---------------- */
+  /* ---------------- page ---------------- */
 
-  function baseOptions(role){
-    var opts = [["black","Black"],["orange","Orange"]];
-    if(role.sex==="F") opts.push(["tortie","Tortoiseshell"]);
-    return opts;
+  function pct(p){ var v = p*100; return v>0 && v<0.1 ? "<0.1%" : v>99.9 && v<99.9999 ? ">99.9%" : (Math.round(v*10)/10) + "%"; }
+
+  function showChances(){
+    var r = chances(parentGenes("sire"), parentGenes("dam")), o = r.color[$("sexView").value];
+    $("colors").innerHTML = Object.keys(o).sort(function(a,b){ return o[b]-o[a]; }).map(function(id){
+      var i = id==="white" ? { name:"solid white", hex:"#fffdf8" } : id==="albino" ? { name:"albino", hex:"#fdeee6" } : colorInfo(id);
+      return '<div class="tile" style="background:'+paint(i)+';color:'+textOn(i.hex)+'"><b>'+pct(o[id])+'</b><span>'+cap(i.name)+' coat</span></div>';
+    }).join("");
+    $("traits").innerHTML = [["Pattern",PATTERN,r.pattern],["White markings",WHITE,r.white],["Fur length",FUR,r.fur],["Silver or smoke",SILVER,r.silver],["Color type",CTYPE,r.ctype],["Eye color",EYE_ALL,r.eyes]].map(function(t){
+      return '<div><h3>'+t[0]+'</h3>'+t[1].filter(function(x){ return t[2][x[0]]>0; }).sort(function(a,b){ return t[2][b[0]]-t[2][a[0]]; }).map(function(x){
+        var p = t[2][x[0]]; return '<div class="odd"><b>'+pct(p)+'</b><span>'+x[1]+'</span><i style="--p:'+(p*100).toFixed(2)+'%"></i></div>';
+      }).join("")+'</div>';
+    }).join("");
+    $("maskNote").textContent = "Eye color is a weighted chance based on the kitten's coat, not the parents' eyes." +
+      (r.w>0 || r.alb>0 ? " Solid white and albino coats cover up pattern, silver, and color type, so those kittens can carry them without showing them." : "");
   }
 
-  function cardHTML(role){
-    var placeholder = role.sex==="M" ? "O/Y Bb Dd Aa Mcmc Ss SmSl Ww Ll Ccs Ii WbWm" : "OO Bb Dd Aa Mcmc Ss SmSl Ww Ll Ccs Ii WbWm";
-    return '<div class="char-card'+(role.group==="parent"?" parent-card":"")+'" data-role="'+role.key+'">'+
-      '<div class="cat-art" id="art-'+role.key+'"></div>'+
-      '<div class="char-head"><span class="sex-icon '+role.sex+'">'+(role.sex==="M"?"♂":"♀")+'</span>'+role.label+'</div>'+
-      '<div id="fields-'+role.key+'"></div>'+
-      '<div class="geno-input-wrap">'+
-        '<label for="'+role.key+'-genoinput">Genotype override</label>'+
-        '<input type="text" class="geno-input" id="'+role.key+'-genoinput" placeholder="'+placeholder+'">'+
-      '</div>'+
-      '<div class="geno-reveal" id="geno-'+role.key+'" hidden></div>'+
-      '</div>';
-  }
-
-  function renderPedigree(){
-    var el = document.getElementById("pedigree");
-    var sireRoles = ROLES.filter(function(r){return r.side==="sire";});
-    var damRoles = ROLES.filter(function(r){return r.side==="dam";});
-    el.innerHTML =
-      '<div class="lineage-col sire">'+
-        '<div class="side-label">Sire’s Side</div>'+
-        '<div class="gp-row">'+ cardHTML(sireRoles[0]) + cardHTML(sireRoles[1]) +'</div>'+
-        cardHTML(sireRoles[2]) +
-      '</div>'+
-      '<div class="cross-col"><div class="cross-badge">&times;</div></div>'+
-      '<div class="lineage-col dam">'+
-        '<div class="side-label">Dam’s Side</div>'+
-        '<div class="gp-row">'+ cardHTML(damRoles[0]) + cardHTML(damRoles[1]) +'</div>'+
-        cardHTML(damRoles[2]) +
-      '</div>';
-
-    ROLES.forEach(function(role){ renderFields(role); renderArt(role.key); attachGenoInputHandler(role); });
-    applyGrandparentVisibility();
-  }
-
-  function applyGrandparentVisibility(){
-    document.querySelectorAll(".gp-row").forEach(function(row){
-      row.style.display = includeGrandparents ? "grid" : "none";
-    });
-  }
-
-  function renderArt(key){
-    document.getElementById("art-"+key).innerHTML = catSVG(key, cats[key]);
-  }
-
-  function chip(roleKey, trait, label, active){
-    return '<button type="button" class="toggle-chip" id="'+roleKey+'-'+trait+'" aria-pressed="'+(active?"true":"false")+'">'+label+'</button>';
-  }
-
-  var CLOCUS_OPTIONS = [
-    ["full","Full color"],
-    ["sepia","Sepia (Burmese)"],
-    ["mink","Mink (Tonkinese)"],
-    ["colorpoint","Colorpoint (Siamese)"],
-    ["albino","Albino"]
+  var FIELDS = [
+    ["color","Coat color"],["pattern","Pattern",PATTERN],["white","White markings",WHITE],["fur","Fur length",FUR],
+    ["silver","Silver or smoke",SILVER],["ctype","Color type",CTYPE],["eyes","Eye color",EYES]
   ];
-
-  var SPOT_GRADE_OPTIONS = [
-    ["low","Low (mitted)"],
-    ["medium","Medium (bicolor)"],
-    ["high","High (harlequin)"],
-    ["van","Van"]
-  ];
-
-  var TIPPING_OPTIONS = [
-    ["light","Light (chinchilla)"],
-    ["medium","Medium (shaded)"],
-    ["heavy","Heavy (full smoke/tabby)"]
-  ];
-
-  var EYE_COLOR_OPTIONS = [
-    ["gold","Gold"],
-    ["green","Green"],
-    ["copper","Copper"],
-    ["hazel","Hazel"],
-    ["blue","Blue"],
-    ["odd","Odd-eyed (blue & gold)"]
-  ];
-
-  function renderFields(role){
-    var cat = cats[role.key];
-    var el = document.getElementById("fields-"+role.key);
-    var opts = baseOptions(role).map(function(o){
-      return '<option value="'+o[0]+'"'+(cat.base===o[0]?" selected":"")+'>'+o[1]+'</option>';
-    }).join("");
-    var cOpts = CLOCUS_OPTIONS.map(function(o){
-      return '<option value="'+o[0]+'"'+(cat.cLocus===o[0]?" selected":"")+'>'+o[1]+'</option>';
-    }).join("");
-    var eyeForced = (cat.cLocus==="albino" || cat.cLocus==="colorpoint" || cat.cLocus==="mink");
-    var eyeOpts = EYE_COLOR_OPTIONS.map(function(o){
-      return '<option value="'+o[0]+'"'+(cat.eyeColor===o[0]?" selected":"")+'>'+o[1]+'</option>';
-    }).join("");
-    var gradeOpts = SPOT_GRADE_OPTIONS.map(function(o){
-      return '<option value="'+o[0]+'"'+(cat.spottingGrade===o[0]?" selected":"")+'>'+o[1]+'</option>';
-    }).join("");
-    var tipOpts = TIPPING_OPTIONS.map(function(o){
-      return '<option value="'+o[0]+'"'+(cat.tipping===o[0]?" selected":"")+'>'+o[1]+'</option>';
-    }).join("");
-
-    el.innerHTML =
-      '<select class="trait-select" id="'+role.key+'-base">'+opts+'</select>'+
-      '<select class="trait-select" id="'+role.key+'-brown" style="visibility:'+(cat.base!=="orange"?"visible":"hidden")+';">'+
-        '<option value="black"'+(cat.brown==="black"?" selected":"")+'>Black-based</option>'+
-        '<option value="chocolate"'+(cat.brown==="chocolate"?" selected":"")+'>Chocolate</option>'+
-        '<option value="cinnamon"'+(cat.brown==="cinnamon"?" selected":"")+'>Cinnamon</option>'+
-      '</select>'+
-      '<select class="trait-select" id="'+role.key+'-clocus">'+cOpts+'</select>'+
-      '<select class="trait-select" id="'+role.key+'-eyecolor" style="visibility:'+(eyeForced?"hidden":"visible")+';">'+eyeOpts+'</select>'+
-      '<div class="checks">'+
-        chip(role.key,"dilute","Dilute",cat.dilute)+
-        chip(role.key,"tabby","Tabby",cat.tabby)+
-        chip(role.key,"spotted","White patches",cat.spotted)+
-        chip(role.key,"silver","Silver/Smoke",cat.silver)+
-        chip(role.key,"white","All-white",cat.white)+
-        chip(role.key,"longhair","Longhair",cat.longhair)+
-      '</div>'+
-      '<select class="trait-select" id="'+role.key+'-pattern" style="margin-top:6px;visibility:'+(cat.tabby?"visible":"hidden")+';">'+
-        '<option value="mackerel"'+(cat.pattern==="mackerel"?" selected":"")+'>Mackerel tabby</option>'+
-        '<option value="classic"'+(cat.pattern==="classic"?" selected":"")+'>Classic tabby</option>'+
-        '<option value="ticked"'+(cat.pattern==="ticked"?" selected":"")+'>Ticked (Abyssinian)</option>'+
-      '</select>'+
-      '<select class="trait-select" id="'+role.key+'-grade" style="margin-top:6px;visibility:'+(cat.spotted?"visible":"hidden")+';">'+gradeOpts+'</select>'+
-      '<select class="trait-select" id="'+role.key+'-tipping" style="margin-top:6px;visibility:'+(cat.silver?"visible":"hidden")+';">'+tipOpts+'</select>';
-
-    document.getElementById(role.key+"-base").addEventListener("change", function(e){
-      cat.base = e.target.value;
-      document.getElementById(role.key+"-brown").style.visibility = (cat.base!=="orange") ? "visible" : "hidden";
-      renderArt(role.key);
-    });
-    document.getElementById(role.key+"-brown").addEventListener("change", function(e){
-      cat.brown = e.target.value; renderArt(role.key);
-    });
-    document.getElementById(role.key+"-clocus").addEventListener("change", function(e){
-      cat.cLocus = e.target.value;
-      var forced = (cat.cLocus==="albino" || cat.cLocus==="colorpoint" || cat.cLocus==="mink");
-      document.getElementById(role.key+"-eyecolor").style.visibility = forced ? "hidden" : "visible";
-      renderArt(role.key);
-    });
-    document.getElementById(role.key+"-eyecolor").addEventListener("change", function(e){
-      cat.eyeColor = e.target.value; renderArt(role.key);
-    });
-    document.getElementById(role.key+"-pattern").addEventListener("change", function(e){
-      cat.pattern = e.target.value; renderArt(role.key);
-    });
-    document.getElementById(role.key+"-grade").addEventListener("change", function(e){
-      cat.spottingGrade = e.target.value; renderArt(role.key);
-    });
-    document.getElementById(role.key+"-tipping").addEventListener("change", function(e){
-      cat.tipping = e.target.value; renderArt(role.key);
-    });
-    ["dilute","tabby","spotted","silver","white","longhair"].forEach(function(trait){
-      var btn = document.getElementById(role.key+"-"+trait);
-      btn.addEventListener("click", function(){
-        cat[trait] = !cat[trait];
-        delete cat.genotypeOverride;
-        btn.setAttribute("aria-pressed", cat[trait]?"true":"false");
-        if(trait==="tabby"){
-          document.getElementById(role.key+"-pattern").style.visibility = cat.tabby ? "visible" : "hidden";
-        }
-        if(trait==="spotted"){
-          document.getElementById(role.key+"-grade").style.visibility = cat.spotted ? "visible" : "hidden";
-        }
-        if(trait==="silver"){
-          document.getElementById(role.key+"-tipping").style.visibility = cat.silver ? "visible" : "hidden";
-        }
-        renderArt(role.key);
-        var gi = document.getElementById(role.key+"-genoinput");
-        if(gi){ gi.value = ""; gi.classList.remove("invalid","applied"); }
-      });
-    });
+  function read(c, f){
+    return { color:colorId(c), pattern:c.tabby?c.pattern:"solid", white:whiteOf(c), fur:c.longhair?"long":"short", silver:c.silver?c.tipping:"none", ctype:c.cLocus, eyes:c.eyeColor }[f];
   }
-
-  // Attached once per card (the input element persists across renderFields rebuilds,
-  // so its listener must not be re-added every time or it would stack up).
-  function attachGenoInputHandler(role){
-    var cat = cats[role.key];
-    var genoInput = document.getElementById(role.key+"-genoinput");
-    if(!genoInput) return;
-    if(cat.genotypeOverride){
-      genoInput.value = genoString(cat.genotypeOverride, role.sex);
-      genoInput.classList.add("applied");
-    }
-    genoInput.addEventListener("change", function(){
-      var val = genoInput.value.trim();
-      genoInput.classList.remove("invalid","applied");
-      if(val === ""){
-        delete cat.genotypeOverride;
-        return;
-      }
-      var parsed = parseGenotypeInput(val, role.sex);
-      if(!parsed){
-        genoInput.classList.add("invalid");
-        return;
-      }
-      var pheno = phenotypeFromGenotype(parsed, role.sex);
-      Object.assign(cat, pheno);
-      cat.genotypeOverride = parsed;
-      genoInput.classList.add("applied");
-      genoInput.value = genoString(parsed, role.sex);
-      renderFields(role);
-      renderArt(role.key);
-    });
+  function write(c, f, v){
+    if(f==="color"){ var p = v.split("|"); c.base = p[0]; if(p[1]) c.brown = p[1]; c.dilute = p[2]==="d"; }
+    if(f==="pattern"){ c.tabby = v!=="solid"; if(c.tabby) c.pattern = v; }
+    if(f==="white"){ c.white = v==="all"; c.spotted = v!=="all" && v!=="none"; if(c.spotted) c.spottingGrade = v; }
+    if(f==="fur") c.longhair = v==="long";
+    if(f==="silver"){ c.silver = v!=="none"; if(c.silver) c.tipping = v; }
+    if(f==="ctype") c.cLocus = v;
+    if(f==="eyes") c.eyeColor = v;
   }
-
-  /* ---------------- litter generation ---------------- */
-
-  function updateGenoReveal(role, geno){
-    var el = document.getElementById("geno-"+role);
-    el.hidden = false;
-    el.innerHTML = "Rolled: <b>"+genoString(geno, cats[role].sex)+"</b>";
+  function opts(list){ return list.map(function(o){ return '<option value="'+o[0]+'">'+o[1]+'</option>'; }).join(""); }
+  function colorOpts(sex){
+    function group(ids){ return opts(ids.map(function(id){ return [id, cap(colorInfo(id).name)]; })); }
+    return sex==="M" ? group(COLOR_IDS) : '<optgroup label="One color">'+group(COLOR_IDS)+'</optgroup><optgroup label="Tortoiseshell">'+group(TORTIE_IDS)+'</optgroup>';
   }
-
-  function generateLitter(){
-    var sireGeno = resolveParent(cats.sire, cats.paternalGrandpa, cats.paternalGrandma, includeGrandparents);
-    var damGeno  = resolveParent(cats.dam, cats.maternalGrandpa, cats.maternalGrandma, includeGrandparents);
-    updateGenoReveal("sire", sireGeno);
-    updateGenoReveal("dam", damGeno);
-
-    var grid = document.getElementById("kittenGrid");
-    grid.innerHTML = "";
-    var kittens = [];
-    for(var i=0;i<litterSize;i++){ kittens.push(breedKitten(sireGeno, damGeno)); }
-
-    kittens.forEach(function(k, i){
-      var id = "kitten-"+i+"-"+Math.floor(Math.random()*99999);
-      var card = document.createElement("div");
-      card.className = "kitten-card";
-      var sexWord = k.sex==="M" ? "Tom" : "Molly";
-      var extraCarry = [];
-      if(!k.dilute && k.geno.D.indexOf("rec")>=0) extraCarry.push("dilute");
-      if(!k.spotted && k.geno.S.indexOf("dom")>=0 && k.geno.S.indexOf("rec")>=0) extraCarry.push("white spotting");
-      if(!k.white && k.geno.W.indexOf("dom")>=0 && k.geno.W.indexOf("rec")>=0) extraCarry.push("dominant white");
-      if(k.cLocus==="full" && (k.geno.C.indexOf("cs")>=0 || k.geno.C.indexOf("cb")>=0 || k.geno.C.indexOf("c")>=0)) extraCarry.push("a paler C-locus allele");
-      var carryNote = extraCarry.length ? "carries " + extraCarry.join(", ") : "";
-
-      card.innerHTML =
-        '<div class="cat-art">'+ catSVG(id, k) +'</div>'+
-        '<div class="desc">'+ describe(k, sexWord) +'</div>'+
-        '<div class="carry" style="color:var(--text-mid);font-style:normal;">'+ eyeLabel(k) +'</div>'+
-        '<div class="geno">'+ genoString(k.geno, k.sex) +'</div>'+
-        (carryNote ? '<div class="carry">'+carryNote+'</div>' : "");
-      grid.appendChild(card);
-    });
-
-    document.getElementById("resultsSub").textContent =
-      "= " + litterSize + (litterSize===1 ? " kitten" : " kittens");
+  function card(role){
+    var k = role.key, sex = cats[k].sex;
+    return '<div class="cat'+(role.gp?' gp':'')+'" data-key="'+k+'"'+(role.gp?' hidden':'')+'><h3>'+role.label+'</h3><p class="says" id="says-'+k+'" aria-live="polite"></p><div class="fields">'+
+      FIELDS.map(function(f){ return '<label class="f">'+f[1]+'<select id="'+k+'-'+f[0]+'" data-f="'+f[0]+'">'+(f[0]==="color"?colorOpts(sex):opts(f[2]))+'</select></label>'; }).join("")+'</div>'+
+      (role.gp ? '' : '<details><summary>Enter exact genes</summary><label class="f">12 genes with spaces between. Leave it empty to use the dropdowns.<input type="text" class="geno" id="'+k+'-geno" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="'+(sex==="M"?"O/Y":"Oo")+' Bb Dd Aa Mcmc Ss SmSl ww Ll Ccs ii WbWm"></label><p class="hint" id="'+k+'-genomsg" role="status" style="margin:6px 0 0;"></p></details>')+'</div>';
   }
-
-  /* ---------------- wiring ---------------- */
+  function sync(k){
+    var c = cats[k], role = ROLES.filter(function(r){ return r.key===k; })[0];
+    FIELDS.forEach(function(f){ $(k+"-"+f[0]).value = read(c, f[0]); });
+    $(k+"-ctype").disabled = c.white && !c.genes;
+    var forced = eyesOf(c)!==c.eyeColor || c.cLocus==="colorpoint" || c.cLocus==="mink";
+    $(k+"-eyes").disabled = forced;
+    if(forced && eyesOf(c)==="blue") $(k+"-eyes").value = "blue";
+    var says = $("says-"+k); says.textContent = role.says; var b = document.createElement("b"); b.textContent = describe(c) + "."; says.appendChild(b);
+  }
+  function update(){ showChances(); roll(); }
 
   function init(){
-    renderPedigree();
-
-    document.getElementById("gpToggle").addEventListener("click", function(){
-      includeGrandparents = !includeGrandparents;
-      this.setAttribute("aria-pressed", includeGrandparents ? "true" : "false");
-      applyGrandparentVisibility();
+    $("parents").innerHTML = ["sire","dam"].map(function(side){
+      return '<div class="col">'+ROLES.filter(function(r){ return r.key===side || r.gp===side; }).map(card).join("")+'</div>';
+    }).join("");
+    ROLES.forEach(function(r){ sync(r.key); });
+    $("parents").addEventListener("change", function(e){
+      var k = e.target.closest(".cat").getAttribute("data-key"), c = cats[k], input = $(k+"-geno"), msg = $(k+"-genomsg");
+      if(e.target===input){
+        var text = input.value.trim(), parsed = text && parseGenotypeInput(text, c.sex);
+        input.classList.remove("invalid","applied"); msg.textContent = "";
+        delete c.genes;
+        if(text && !parsed){ input.classList.add("invalid"); msg.textContent = "That doesn't match the format. Using the dropdowns for now."; }
+        if(parsed){ Object.assign(c, phenotypeFromGenotype(parsed, c.sex)); c.genes = parsed; input.value = genoString(parsed, c.sex); input.classList.add("applied"); msg.textContent = "Using these exact genes. Changing a dropdown clears them."; }
+      } else {
+        var f = e.target.getAttribute("data-f");
+        write(c, f, e.target.value);
+        if(f==="white" && c.white) c.cLocus = "full";
+        if(f!=="eyes" && c.genes){ delete c.genes; input.value = ""; input.classList.remove("applied"); msg.textContent = ""; }
+      }
+      sync(k); update();
     });
-
-    document.getElementById("sizeDown").addEventListener("click", function(){
-      litterSize = Math.max(1, litterSize-1);
-      document.getElementById("sizeVal").textContent = litterSize;
-    });
-    document.getElementById("sizeUp").addEventListener("click", function(){
-      litterSize = Math.min(8, litterSize+1);
-      document.getElementById("sizeVal").textContent = litterSize;
-    });
-    document.getElementById("generateBtn").addEventListener("click", generateLitter);
-
-    generateLitter();
+    $("useGP").checked = false; $("hidden").value = "maybe"; $("sexView").value = "all";
+    $("useGP").addEventListener("change", function(){ useGP = this.checked; document.querySelectorAll(".gp").forEach(function(el){ el.hidden = !useGP; }); update(); });
+    $("hidden").addEventListener("change", function(){ hiddenMode = this.value; update(); });
+    $("sexView").addEventListener("change", showChances);
+    $("sizeDown").addEventListener("click", function(){ litterSize = Math.max(1, litterSize-1); roll(); });
+    $("sizeUp").addEventListener("click", function(){ litterSize = Math.min(8, litterSize+1); roll(); });
+    $("rollBtn").addEventListener("click", roll);
+    update();
   }
-
   init();
 })();
 </script>
