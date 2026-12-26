@@ -1,0 +1,51 @@
+/* Daybreak pale sunrise theme. Every page loads this file, so changing a color
+   here changes it everywhere. New pages: add
+   <link rel="stylesheet" href="theme.css"> in the <head> and use these names. */
+:root{
+  color-scheme:light;
+
+  /* sky */
+  --bg-0:#fbd0c4;
+  --bg-1:#fde2cb;
+  --bg-2:#fff2de;
+
+  /* surfaces */
+  --card:#fffaf4;
+  --card-2:#fff3e6;
+  --card-border:#ecc3ab;
+  --field:#ffffff;
+  --inset:#fdeadb;
+  --hover:#fbdcc8;
+  --bar:rgba(255,238,224,0.94);
+
+  /* accents, dark enough to read as text */
+  --ember-1:#b83a2c;
+  --ember-2:#c23a5e;
+  --ember-3:#b0461a;
+
+  /* buttons */
+  --btn-1:#ff9f86;
+  --btn-2:#ffc478;
+  --btn-text:#43231b;
+
+  /* text */
+  --text-hi:#43231b;
+  --text-mid:#70463a;
+  --text-lo:#7d5041;
+
+  /* status */
+  --good:#2c7547;
+  --good-soft:rgba(44,117,71,0.2);
+  --warn:#7d5200;
+  --warn-soft:#ffefc2;
+  --focus:#d9693f;
+  --glow:rgba(217,105,63,0.22);
+  --radius:14px;
+}
+body{
+  background:
+    radial-gradient(circle 460px at 50% -90px, #ffe9ac 0%, rgba(255,233,172,0) 100%),
+    linear-gradient(180deg, var(--bg-0), var(--bg-1) 420px, var(--bg-2) 900px);
+  background-color:var(--bg-2);
+}
+::placeholder{ color:var(--text-lo); opacity:0.8; }

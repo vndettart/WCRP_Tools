@@ -4,31 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Coat Calculator</title>
+<link rel="stylesheet" href="theme.css">
 <style>
-  :root{
-    --bg-0:#1a1210;
-    --bg-1:#241713;
-    --bg-2:#2e1c16;
-    --card:#33201a;
-    --card-border:#4a2c20;
-    --ember-1:#ff8a4c;
-    --ember-2:#ff5f3d;
-    --ember-3:#ffb35c;
-    --text-hi:#fbe9df;
-    --text-mid:#d8b7a6;
-    --text-lo:#a3806f;
-    --good:#8fd19e;
-    --warn:#f2c94c;
-    --focus:#ffb35c;
-    --radius:14px;
-  }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
-    background:
-      radial-gradient(1200px 600px at 10% -10%, #3a2116 0%, transparent 60%),
-      radial-gradient(1000px 700px at 100% 0%, #2a1810 0%, transparent 55%),
-      linear-gradient(180deg, var(--bg-0), var(--bg-1) 40%, var(--bg-2));
     color:var(--text-hi);
     font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
     min-height:100vh;
@@ -62,7 +42,7 @@
   }
 
   section.card{
-    background:linear-gradient(180deg, var(--card), #2a1912);
+    background:linear-gradient(180deg, var(--card), var(--card-2));
     border:1px solid var(--card-border);
     border-radius:var(--radius);
     margin:20px 0;
@@ -106,8 +86,8 @@
   }
   .cross-badge{
     width:38px; height:38px; border-radius:50%;
-    background:linear-gradient(135deg, var(--ember-2), var(--ember-1));
-    color:#1a0f0a; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg, var(--btn-1), var(--btn-2));
+    color:var(--btn-text); display:flex; align-items:center; justify-content:center;
     font-weight:700; font-size:1.1rem;
   }
   .side-label{
@@ -117,13 +97,13 @@
   .gp-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
 
   .char-card{
-    background:#1e130f;
+    background:var(--field);
     border:1px solid var(--card-border);
     border-radius:10px;
     padding:12px;
     margin-bottom:10px;
   }
-  .char-card.parent-card{ background:rgba(0,0,0,0.15); padding:14px; }
+  .char-card.parent-card{ background:var(--inset); padding:14px; }
   .char-head{
     display:flex;
     justify-content:center;
@@ -134,7 +114,7 @@
     font-size:0.85rem;
   }
   .parent-card .char-head{ font-size:0.95rem; }
-  .sex-icon.M{ color:#8db4e0; }
+  .sex-icon.M{ color:#2f6ea8; }
   .sex-icon.F{ color:var(--ember-3); }
 
   .cat-art{ display:flex; justify-content:center; margin-bottom:8px; }
@@ -159,7 +139,7 @@
     color:var(--text-mid);
   }
   input[type=text], input[type=number], select{
-    background:#1e130f;
+    background:var(--field);
     border:1px solid var(--card-border);
     color:var(--text-hi);
     padding:9px 10px;
@@ -171,7 +151,7 @@
   select.trait-select{ font-size:0.82rem; padding:7px 8px; margin-bottom:6px; }
   input:focus, select:focus{
     border-color:var(--focus);
-    box-shadow:0 0 0 3px rgba(255,179,92,0.15);
+    box-shadow:0 0 0 3px var(--glow);
   }
   .hint{
     font-size:0.78rem;
@@ -182,7 +162,7 @@
   .note{
     font-size:0.8rem;
     color:var(--text-lo);
-    background:rgba(255,255,255,0.03);
+    background:var(--inset);
     border:1px dashed var(--card-border);
     border-radius:8px;
     padding:8px 10px;
@@ -196,14 +176,14 @@
     padding:5px 10px;
     border-radius:999px;
     border:1px solid var(--card-border);
-    background:#241712;
+    background:var(--field);
     color:var(--text-mid);
     cursor:pointer;
   }
   .toggle-chip[aria-pressed="true"]{
-    background:linear-gradient(135deg, var(--ember-2), var(--ember-1));
+    background:linear-gradient(135deg, var(--btn-1), var(--btn-2));
     border-color:var(--ember-2);
-    color:#1a0f0a;
+    color:var(--btn-text);
   }
   .toggle-chip:hover{ border-color:var(--ember-2); }
 
@@ -228,7 +208,7 @@
     font-size:0.7rem;
     padding:6px 7px;
   }
-  input.geno-input.invalid{ border-color:#ff6b5c; box-shadow:0 0 0 2px rgba(255,107,92,0.15); }
+  input.geno-input.invalid{ border-color:#c0302a; box-shadow:0 0 0 2px rgba(192,48,42,0.18); }
   input.geno-input.applied{ border-color:var(--good); }
 
   .stepper{ display:flex; align-items:center; gap:8px; }
@@ -236,18 +216,18 @@
     width:28px; height:28px;
     border-radius:6px;
     border:1px solid var(--card-border);
-    background:#241712;
+    background:var(--field);
     color:var(--text-hi);
     cursor:pointer;
     font-size:1rem;
     line-height:1;
   }
-  .stepper button:hover{ background:#3a2117; border-color:var(--ember-2); }
+  .stepper button:hover{ background:var(--hover); border-color:var(--ember-2); }
   .stepper span{ min-width:20px; text-align:center; font-weight:600; }
 
   button.btn{
-    background:linear-gradient(135deg, var(--ember-2), var(--ember-1));
-    color:#1a0f0a;
+    background:linear-gradient(135deg, var(--btn-1), var(--btn-2));
+    color:var(--btn-text);
     border:none;
     font-weight:700;
     padding:10px 20px;
@@ -266,7 +246,7 @@
     gap:12px;
   }
   .kitten-card{
-    background:#1e130f;
+    background:var(--field);
     border:1px solid var(--card-border);
     border-radius:10px;
     padding:12px;
@@ -297,7 +277,7 @@
   }
 
   ::-webkit-scrollbar{ width:10px; }
-  ::-webkit-scrollbar-thumb{ background:#4a2c20; border-radius:6px; }
+  ::-webkit-scrollbar-thumb{ background:var(--card-border); border-radius:6px; }
 </style>
 </head>
 <body>
